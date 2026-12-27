@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locus space presentation</title>
+<meta name="description" content="A selection of available commercial spaces in New York, with photos, size, asking rent and a map.">
+<meta name="claude:search" content="A commercial real estate tour book prepared by a broker for a client. It lists a short selection of available spaces in New York with photos to flip through, size, asking rent and notes, next to a street map with a numbered pin for each space. Similar to a listing presentation or space survey.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="tour.css">
+<style>
+html,body{height:100%;margin:0;background:var(--color-background-surface)}
+#root{height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"><div class="tr"><div class="tr-empty"><b>Loading the spaces…</b></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="glyphs.js"></script>
+<script src="tour.js"></script>
+<script>
+(function(){
+  var root=document.getElementById('root'),DATA=null,tour=null,geo=null;
+  var note=function(h,t){if(tour){tour.destroy();tour=null}root.innerHTML='<div class="tr"><header class="tr-head"><div class="tr-brand"><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M9 1a6 6 0 0 0-6 6c0 4.2 6 10 6 10s6-5.8 6-10a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 9 4.8a2.2 2.2 0 0 1 0 4.4z"/></svg>Locus</div></header><div class="tr-empty"><b>'+h+'</b>'+t+'</div></div>'};
+  function draw(){
+    if(!DATA)return;
+    var d=Tour.decode(location.hash);
+    if(!d){note(location.hash.length>1?'This link is incomplete.':'No presentation selected.',location.hash.length>1?'Please ask your broker to send the presentation link again.':'This page only shows spaces when it is opened from a presentation link. In Locus, search for a requirement, then press Copy share link and open that link.');return}
+    var by={};DATA.forEach(function(s){by[s.id]=s});
+    var list=d.ids.map(function(id){return by[id]}).filter(Boolean);
+    if(!list.length){note('These spaces are no longer listed.','Please ask your broker for an updated presentation.');return}
+    if(tour)tour.destroy();
+    tour=Tour.mount(root,{list:list,title:d.title,client:d.client,company:d.company,logo:d.logo,notes:d.notes,edit:false,land:geo&&geo[0],streets:geo&&geo[1]});
+    document.title=(d.title||'Available spaces')+' | Locus';
+  }
+  var j=function(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})};
+  j('tour.json').then(function(d){DATA=d;draw()}).catch(function(){note('The presentation could not be loaded.','Please refresh the page, or ask your broker to resend the link.')});
+  Promise.all([j('land.json'),j('streets.json')]).then(function(g){geo=g;if(tour)tour.map(g[0],g[1])}).catch(function(){});
+  window.addEventListener('hashchange',draw);
+})();
+</script>
+</body>
+</html>
