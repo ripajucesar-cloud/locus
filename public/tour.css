@@ -119,4 +119,19 @@
 .tr-lb span{position:absolute;bottom:var(--spacing-4);left:0;right:0;text-align:center;color:var(--color-on-scrim);font-size:var(--font-size-base)}
 @media (max-width:860px){.tr-body{grid-template-columns:minmax(0,1fr)}.tr-mapwrap{grid-row:1;height:32vh;z-index:2;border-left:0;border-bottom:1px solid var(--color-border-emphasized)}.tr-card{scroll-margin-top:32vh}}
 
-@media (prefers-reduced-motion:reduce){.tr *{transition:none!important;scroll-behavior:auto!important}}
+/* motion: the opening rises in, spaces arrive as you reach them, the index photos sit at an angle and turn to face you */
+@keyframes tr-rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes tr-fade{from{opacity:0}to{opacity:1}}
+.tr-hero h1,.tr-pb-work,.tr-pb-act,.tr-bar,.tr-film{animation:tr-rise .9s cubic-bezier(.2,.7,.2,1) both}
+.tr-pb-spine{animation:tr-fade 1.2s ease .2s both}
+.tr-hero h1{animation-delay:.05s}.tr-pb-work{animation-delay:.28s}.tr-pb-act{animation-delay:.38s}.tr-bar{animation-delay:.5s}.tr-film{animation-delay:.62s}
+.tr-editing .tr-hero *{animation:none}
+.tr-anim>.tr-card,.tr-anim>.tr-intro,.tr-anim>.tr-end{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.tr-anim>.in{opacity:1;transform:none}
+.tr-film{perspective:1100px}
+.tr-film .tr-ph{transform:rotateY(-16deg);transform-origin:left center;transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s;box-shadow:0 10px 24px #00000040}
+.tr-film button:hover .tr-ph,.tr-film button:focus-visible .tr-ph{transform:rotateY(0) translateY(-4px);box-shadow:0 18px 34px #00000059;opacity:1}
+.tr-editing .tr-film .tr-ph{transform:none;box-shadow:none}
+.tr-strip .tr-ph{transition:filter var(--dur-short)}
+.tr-strip .tr-ph:hover{filter:brightness(1.06)}
+@media (prefers-reduced-motion:reduce){.tr *{transition:none!important;animation:none!important;scroll-behavior:auto!important}.tr-film .tr-ph{transform:none}}

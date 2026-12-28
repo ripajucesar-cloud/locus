@@ -1,7 +1,7 @@
 /* Locus tour book renderer. Tour.mount(root,{list,title,client,edit,onRemove,land,streets}) -> {set(list),head(title,client),destroy()}.
    A space record: {id,a,s,ar,bo,sf,r,mo,ty,cd,lt,d,la,lo,g:[[sheet,row,w,rowsInSheet,sheetWidth],...]}. Photo sheets live in g/NNN.jpg, cells 480px tall. */
 var Tour=(function(){
-  var CELL=480,STRIP=250,FILM=132;
+  var CELL=480,STRIP=250,FILM=132,BEAR=29; /* BEAR turns the map so Manhattan's avenues run straight up */
   var AGENT={n:'César Ripa',c:'Norman Bobrow & Co.',p:'(267) 690-8956',e:'cesar@normanbobrow.com'};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   var fmt=function(n){return Number(n).toLocaleString('en-US')};
@@ -104,11 +104,11 @@ var Tour=(function(){
     function frame(dur){
       if(!map||!box)return;try{map.resize()}catch(e){}
       var el=q('.tr-map');if(el.clientWidth<40||el.clientHeight<40)return;
-      if(box[0][0]===box[1][0]&&box[0][1]===box[1][1])map.jumpTo({center:box[0],zoom:15.5});
-      else map.fitBounds(box,{padding:Math.max(24,Math.min(56,Math.round(Math.min(el.clientWidth,el.clientHeight)/6))),maxZoom:16,duration:dur||0});
+      if(box[0][0]===box[1][0]&&box[0][1]===box[1][1])map.jumpTo({center:box[0],zoom:15.5,bearing:BEAR,pitch:0});
+      else map.fitBounds(box,{padding:Math.max(24,Math.min(56,Math.round(Math.min(el.clientWidth,el.clientHeight)/6))),maxZoom:16,duration:dur||0,bearing:BEAR,pitch:0});
     }
     /* The map follows the reader: the space being read is the pin in focus; at the cover it shows them all. */
-    var act=null,raf=0,calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var rev=null,act=null,raf=0,calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
     function spy(){
       raf=0;var cards=ol.querySelectorAll('.tr-card'),top=sc.getBoundingClientRect().top,line=top+sc.clientHeight*0.45,cur=null;
       for(var i=0;i<cards.length;i++){if(cards[i].getBoundingClientRect().top<=line)cur=cards[i];else break}
@@ -118,7 +118,7 @@ var Tour=(function(){
       act=id;if(cur)cur.classList.add('cur');
       if(!map||!mapReady)return;
       if(id&&byId[id]){byId[id].classList.add('on');var s=list.filter(function(x){return x.id===id})[0];
-        if(s)map.easeTo({center:[s.lo,s.la],zoom:Math.max(15.6,Math.min(map.getZoom(),16.5)),duration:calm?0:700})}
+        if(s)map.easeTo({center:[s.lo,s.la],zoom:16.2,pitch:calm?0:50,bearing:BEAR,duration:calm?0:900})}
       else frame(calm?0:700);
     }
     function go(id){var el=ol.querySelector('.tr-card[data-id="'+id+'"]');if(!el)return;el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(function(){el.classList.remove('flash')},1400)}
@@ -126,6 +126,9 @@ var Tour=(function(){
       list=l;act=null;head();
       ol.innerHTML=list.length?(list.length>1?intro(list):'')+list.map(function(s,i){return card(s,i,o.edit,notes[s.id])}).join('')+(o.edit?'':closing()):'<li class="tr-empty"><b>No spaces in this list.</b>Every space was removed. Restore one or go back to the search.</li>';
       lazy();pins();spy();
+      /* spaces rise into place as the reader reaches them */
+      if(rev){rev.disconnect();rev=null}
+      if(!o.edit&&!calm&&'IntersectionObserver' in window){ol.classList.add('tr-anim');rev=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');rev.unobserve(e.target)}})},{root:sc,rootMargin:'0px 0px -8% 0px'});[].forEach.call(ol.querySelectorAll('.tr-card,.tr-intro,.tr-end'),function(el){rev.observe(el)})}
     }
     function nav(strip){var kids=strip.children,x=strip.scrollLeft,i=0;for(var k=0;k<kids.length;k++){if(kids[k].offsetLeft-strip.offsetLeft<=x+8)i=k}
       if(strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-4&&x>0){for(var k2=0;k2<kids.length;k2++){if(kids[k2].offsetLeft-strip.offsetLeft+kids[k2].offsetWidth>x+8){i=Math.max(i,k2);break}}}
@@ -171,7 +174,7 @@ var Tour=(function(){
           try{maplibregl.addProtocol('locusglyph',function(p){return Promise.resolve({data:/\/0-255$/.test(p.url)?buf.buffer.slice(0):new ArrayBuffer(0)})})}catch(e){}
           gl='locusglyph://{fontstack}/{range}';
         }
-        map=new maplibregl.Map({container:q('.tr-map'),style:{version:8,glyphs:gl,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':tok('--map-water','#dfe3e6')}}]},center:[-73.9855,40.7445],zoom:12.5,minZoom:8,maxZoom:18.5,attributionControl:false,dragRotate:false,pitchWithRotate:false});
+        map=new maplibregl.Map({container:q('.tr-map'),style:{version:8,glyphs:gl,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':tok('--map-water','#dfe3e6')}}]},center:[-73.9855,40.7445],zoom:12.5,bearing:BEAR,minZoom:8,maxZoom:18.5,attributionControl:false,dragRotate:false,pitchWithRotate:false});
         map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
         map.addControl(new maplibregl.ScaleControl({unit:'imperial'}),'bottom-right');
         map.on('load',function(){baseLayers(map,{land:land,streets:streets});mapReady=true;pins()});
