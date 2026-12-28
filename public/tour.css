@@ -36,6 +36,12 @@
 .tr-film button{max-width:240px;overflow:hidden}
 .tr-film span{display:flex;gap:var(--spacing-2);margin-top:var(--spacing-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr-film b{color:var(--on-ink);font-variant-numeric:tabular-nums}
+/* while the broker is still choosing, the opening stays short so the spaces are in reach */
+.tr-editing .tr-hero-in{padding-top:var(--spacing-5);padding-bottom:var(--spacing-5)}
+.tr-editing .tr-hero h1{font-size:clamp(1.75rem,3vw,2.5rem)}
+.tr-editing .tr-cv-who{margin-bottom:var(--spacing-4)}
+.tr-editing .tr-cv-facts{margin-top:var(--spacing-4)}
+.tr-editing .tr-film .tr-ph{zoom:.7}
 .tr-body{display:grid;grid-template-columns:minmax(0,1fr) 42%;align-items:start}
 .tr-list{list-style:none;margin:0;padding:0 clamp(20px,4vw,56px) var(--spacing-8)}
 .tr-mapwrap{position:sticky;top:0;height:var(--tr-h,100vh);border-left:1px solid var(--color-border-emphasized);background:var(--map-water)}

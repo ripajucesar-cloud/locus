@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <meta name="claude:search" content="Locus AI space map: a to-scale street map of commercial spaces in New York City and North Jersey, laid out like a listings site. Filter by area, size, price and type from buttons across the top, see matching spaces as pins on the map and as cards in a list that follows the map, draw a search area, and save spaces to a list you can copy. A broker inventory search, similar to LoopNet or Zillow.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <!--EXTRA-HEAD-->
 <link rel="stylesheet" href="tokens.css">
@@ -764,5 +764,20 @@ function start(saved){
 if(window.LOCUS_GATE)window.LOCUS_GATE(function(){start(null)});else if(window.claude&&claude.hot&&claude.hot.ready)claude.hot.ready(function(d){start(d&&d.f?d:null)});else start(null);
 })();
 </script>
+<style>
+/* navy top bar: the search is the first thing on the page */
+#bar{background:var(--color-background-inverted);border-bottom:0;box-shadow:none;padding:var(--spacing-3) var(--spacing-5);gap:var(--spacing-2)}
+#brand{color:var(--color-on-accent);font:500 1.5rem/1 var(--font-family-heading);letter-spacing:-0.01em;margin-right:var(--spacing-4)}
+#brand svg{width:20px;height:20px}
+#q{border-color:transparent;height:42px}
+#askForm .btn.on{background:var(--color-on-accent);color:var(--color-text-primary);border-color:var(--color-on-accent);height:42px;padding:0 var(--spacing-5);font-weight:var(--font-weight-semibold)}
+#askForm .btn.on:hover{background:var(--color-background-muted)}
+#bar>.pillwrap>.pill,#bar>.btn{background:transparent;border-color:#ffffff47;color:var(--color-on-accent)}
+#bar>.pillwrap>.pill:hover,#bar>.btn:hover{background:#ffffff1a}
+#bar>.pillwrap>.pill.act{background:var(--color-on-accent);color:var(--color-text-primary);border-color:var(--color-on-accent)}
+#askOut{color:#b9c6d8}
+#askOut b{color:var(--color-on-accent)}
+.card h3,.card .addr,#tvTitle{font-family:var(--font-family-body)}
+</style>
 </body>
 </html>

@@ -70,7 +70,7 @@ var Tour=(function(){
   }
   function mount(root,o){
     var list=o.list||[],io=null,map=null,marks=[],byId={},mapReady=false,lb=null,box=null,moved=false,ro=null;
-    root.innerHTML='<div class="tr"><header class="tr-hero"></header><div class="tr-body"><ol class="tr-list"></ol><div class="tr-mapwrap"><div class="tr-map"></div></div></div></div>';
+    root.innerHTML='<div class="tr'+(o.edit?' tr-editing':'')+'"><header class="tr-hero"></header><div class="tr-body"><ol class="tr-list"></ol><div class="tr-mapwrap"><div class="tr-map"></div></div></div></div>';
     var q=function(s){return root.querySelector(s)},ol=q('.tr-list'),sc=q('.tr'),meta={title:o.title||'',client:o.client||'',company:o.company||'',logo:o.logo||''},notes=o.notes||{};
     function head(m){
       if(m)for(var k in m)meta[k]=m[k];
