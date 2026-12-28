@@ -30,6 +30,15 @@ var Tour=(function(){
       '<a class="tr-maps" href="https://www.google.com/maps/search/?api=1&query='+s.la+','+s.lo+'" target="_blank" rel="noopener">Open in Google Maps</a></li>';
   }
   function tok(n,d){try{return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||d}catch(e){return d}}
+  /* Overview at the top of the list: one sentence on the range, then a row per space that jumps to it. */
+  function intro(list){
+    var sf=list.map(function(s){return s.sf}).filter(function(x){return x!=null}),r=list.map(function(s){return s.r}).filter(function(x){return x!=null}),line=[];
+    var lo=function(a){return Math.min.apply(null,a)},hi=function(a){return Math.max.apply(null,a)};
+    if(sf.length)line.push(lo(sf)===hi(sf)?fmt(lo(sf))+' SF.':'Sizes from '+fmt(lo(sf))+' to '+fmt(hi(sf))+' SF.');
+    if(r.length)line.push(lo(r)===hi(r)?'Asking $'+lo(r)+' per SF a year.':'Asking rents from $'+lo(r)+' to $'+hi(r)+' per SF a year.');
+    return '<li class="tr-intro"><p>'+esc(line.join(' '))+'</p><table><thead><tr><th scope="col"><span class="tr-vh">Number</span></th><th scope="col">Address</th><th scope="col">Floor</th><th scope="col" class="tr-r">Size</th><th scope="col" class="tr-r">Asking rent</th><th scope="col" class="tr-r">Monthly</th></tr></thead><tbody>'+
+      list.map(function(s,i){return '<tr data-go="'+esc(s.id)+'" tabindex="0"><td><span class="tr-num">'+(i+1)+'</span></td><td><b>'+esc(s.a)+'</b><span>'+esc(s.ar||s.bo||'')+'</span></td><td>'+esc(s.s||'')+'</td><td class="tr-r">'+(s.sf!=null?fmt(s.sf)+' SF':'On request')+'</td><td class="tr-r">'+(s.r!=null?'$'+s.r:(s.mo!=null?'':'On request'))+'</td><td class="tr-r">'+(s.mo!=null?'$'+fmt(Math.round(s.mo)):'')+'</td></tr>'}).join('')+'</tbody></table></li>';
+  }
   function baseLayers(m,o){
     var cLand=tok('--map-land','#f1f1f1'),cFar=tok('--map-land-far','#e9e9e9'),cSt=tok('--map-street','#ffffff'),cHw=tok('--map-highway','#e7dcc6'),cLb=tok('--map-label','#6a6a6a');
     if(o.land){m.addSource('land',{type:'geojson',data:o.land});m.addLayer({id:'land',type:'fill',source:'land',paint:{'fill-color':['match',['get','k'],'nj',cFar,cLand],'fill-antialias':false}})}
@@ -82,10 +91,10 @@ var Tour=(function(){
       if(box[0][0]===box[1][0]&&box[0][1]===box[1][1])map.jumpTo({center:box[0],zoom:15.5});
       else map.fitBounds(box,{padding:Math.max(24,Math.min(56,Math.round(Math.min(el.clientWidth,el.clientHeight)/6))),maxZoom:16,duration:0});
     }
-    function go(id){var el=ol.querySelector('[data-id="'+id+'"]');if(!el)return;el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(function(){el.classList.remove('flash')},1400)}
+    function go(id){var el=ol.querySelector('.tr-card[data-id="'+id+'"]');if(!el)return;el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(function(){el.classList.remove('flash')},1400)}
     function set(l){
       list=l;head();
-      ol.innerHTML=list.length?list.map(function(s,i){return card(s,i,o.edit,notes[s.id])}).join(''):'<li class="tr-empty"><b>No spaces in this list.</b>Every space was removed. Restore one or go back to the search.</li>';
+      ol.innerHTML=list.length?(list.length>1?intro(list):'')+list.map(function(s,i){return card(s,i,o.edit,notes[s.id])}).join(''):'<li class="tr-empty"><b>No spaces in this list.</b>Every space was removed. Restore one or go back to the search.</li>';
       lazy();pins();
     }
     function nav(strip){var kids=strip.children,x=strip.scrollLeft,i=0;for(var k=0;k<kids.length;k++){if(kids[k].offsetLeft-strip.offsetLeft<=x+8)i=k}
@@ -103,8 +112,10 @@ var Tour=(function(){
     }
     function close(){if(lb){lb.remove();lb=null}}
     function key(e){if(lb){if(e.key==='Escape'){close();e.stopPropagation()}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var g=lb._s.g;light(lb._s,(lb._k+(e.key==='ArrowRight'?1:-1)+g.length)%g.length)}return}
+      if(e.key==='Enter'&&e.target.getAttribute&&e.target.getAttribute('data-go')){go(e.target.getAttribute('data-go'));return}
       var st=e.target.classList&&e.target.classList.contains('tr-strip')?e.target:null;if(st&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();step(st,e.key==='ArrowRight'?1:-1)}}
     ol.addEventListener('click',function(e){var t=e.target;
+      var row=t.closest&&t.closest('tr[data-go]');if(row){go(row.getAttribute('data-go'));return}
       if(t.hasAttribute('data-rm')){if(o.onRemove)o.onRemove(t.getAttribute('data-rm'));return}
       if(t.hasAttribute('data-ed')){var id=t.getAttribute('data-ed'),sp=list.filter(function(x){return x.id===id})[0],box=t.parentNode;
         box.innerHTML='<label>Bullet points, one per line<textarea rows="5"></textarea></label><button type="button" class="tr-rm" data-sv="'+esc(id)+'">Save</button><button type="button" class="tr-rm" data-cx>Cancel</button>';
