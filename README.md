@@ -2,6 +2,7 @@
 
 Space inventory, map and client presentations for three commercial real estate brokers in New York.
 
+- `public` – the hosted broker app, built by `python3 pipeline/build_site.py` (sign-in, then the inventory from Supabase); the only folder the website serves.
 - `prototype/app` – the working Locus page as it runs in Claude today (search, map, presentation builder).
 - `prototype/presentation` – the page a client sees when a presentation link is opened.
 - `supabase/migrations` – the database design as applied to the Supabase project; `db/*.csv` – the inventory export to load into it.
