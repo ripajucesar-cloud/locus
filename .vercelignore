@@ -1,0 +1,9 @@
+# Only public/ is ever served. The inventory, broker notes and build scripts stay out of the deployment.
+data
+db
+pipeline
+prototype
+AGENTS.md
+package.json
+package-lock.json
+README.md
