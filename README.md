@@ -4,7 +4,7 @@ Space inventory, map and client presentations for three commercial real estate b
 
 - `prototype/app` – the working Locus page as it runs in Claude today (search, map, presentation builder).
 - `prototype/presentation` – the page a client sees when a presentation link is opened.
-- `db/schema.sql` – the database design for Supabase; `db/*.csv` – the inventory export to load into it.
+- `supabase/migrations` – the database design as applied to the Supabase project; `db/*.csv` – the inventory export to load into it.
 - `data/` – the inventory and map data the prototype reads. Photo sheets (about 120 MB) are not in the repository.
 - `pipeline/` – the scripts that build the inventory from VTS decks and broker emails.
 - `AGENTS.md`, `package.json` – the Astryx design system setup for the hosted React build.
