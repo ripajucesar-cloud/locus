@@ -720,7 +720,7 @@ function fitAll(){if(!filtered.length)return;var a=1e9,b=1e9,c=-1e9,d=-1e9;filte
 /* ---------- start ---------- */
 function ui(saved){
   ready=true;
-  var padMap=function(){try{map.setPadding({top:0,bottom:0,left:0,right:window.innerWidth>900?446:0})}catch(e){}};padMap();window.addEventListener('resize',padMap);
+  var padMap=function(){var wide=window.innerWidth>900,bh=$('bar').offsetHeight;document.documentElement.style.setProperty('--barh',bh+'px');try{map.setPadding({top:wide?bh+12:0,bottom:0,left:0,right:wide?446:0})}catch(e){}};padMap();window.addEventListener('resize',padMap);if(window.ResizeObserver)new ResizeObserver(padMap).observe($('bar'));
   map.addControl(new GL.NavigationControl({visualizePitch:engine!=='local'}),'bottom-right');
   try{map.addControl(new GL.ScaleControl({unit:'imperial',maxWidth:140}),'bottom-right')}catch(e){}
   if(engine==='local'){var lz=function(n,set){(D&&D[n]?Promise.resolve(D[n]):fetch(n+'.json').then(function(r){return r.json()})).then(function(j){set(j);addBase()}).catch(function(){})};lz('land',function(j){LAND=j;lz('streets',function(s){STREETS=s})})}
@@ -848,7 +848,10 @@ if(window.claude&&claude.hot&&claude.hot.ready)claude.hot.ready(function(d){star
 #brand svg{width:24px;height:24px}
 /* The map runs edge to edge and the results float over it as one soft panel (after map apps such as Ultramock, Flighty and Tripsy) */
 @media (min-width:901px){
-  #mapWrap{grid-column:1/-1;grid-row:2;position:relative;min-height:0}
+  #mapWrap{grid-column:1/-1;grid-row:1/-1;position:relative;min-height:0}
+  /* the search bar floats too: a dark, slightly see-through bar over the map */
+  #bar{grid-row:1;z-index:7;margin:var(--spacing-3) var(--spacing-3) 0;border-radius:18px;background:#0c1f3aeb;-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 14px 40px #0c1f3a47}
+  #mtools{top:calc(var(--barh,66px) + var(--spacing-3) + var(--spacing-3))!important}
   #side{grid-column:2;grid-row:2;z-index:5;margin:var(--spacing-3);border:0;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px #0c1f3a3d,0 2px 6px #0c1f3a1f;background:var(--color-background-surface)}
   .maplibregl-ctrl-bottom-right,.mapboxgl-ctrl-bottom-right{right:446px}
 }
