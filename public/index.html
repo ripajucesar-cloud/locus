@@ -87,6 +87,8 @@ button,input,select{font:inherit;color:inherit}
     </div></div>
   <div class="pillwrap"><button class="btn pill" type="button" data-pop="pType" id="bType">Type</button>
     <div class="popv" id="pType" hidden><h3>Space type</h3><div id="typeList"></div></div></div>
+  <div class="pillwrap"><button class="btn pill" type="button" data-pop="pFeat" id="bFeat">Features</button>
+    <div class="popv wide" id="pFeat" hidden><div class="scroll tall" id="featList"></div><p class="note">A space shows up only if its notes mention the feature. Pick several to require all of them.</p></div></div>
   <div class="pillwrap"><button class="btn pill" type="button" data-pop="pMore" id="bMore">More</button>
     <div class="popv" id="pMore" hidden>
       <h3>Status</h3>
@@ -386,6 +388,7 @@ function pass(s,f){
   if(f.snMax!==''&&(s._sn==null||s._sn>f.snMax))return false;
   if(f.areas.length&&!fAreas[s.ar])return false;
   if(f.types.length&&!fTypes[s.ty])return false;
+  if(f.feats&&f.feats.length){var ft=featOf(s);for(var fi=0;fi<f.feats.length;fi++)if(!ft[f.feats[fi]])return false}
   var mn=parseFloat(f.sfMin),mx=parseFloat(f.sfMax);
   if(!isNaN(mn)&&(s.sf==null||s.sf<mn))return false;
   if(!isNaN(mx)&&(s.sf==null||s.sf>mx))return false;
@@ -406,15 +409,67 @@ function pills(f){
   set('bSize',rng(f.sfMin,f.sfMax,' SF'),'Size');
   set('bPrice',rng(f.pMin,f.pMax,f.pMode==='mo'?'/mo':'/SF','$'),'Price');
   set('bType',f.types.length===1?f.types[0]:f.types.length?f.types.length+' types':'','Type');
+  var fl=f.feats||[];set('bFeat',fl.length===1?(FEATS.filter(function(x){return x.k===fl[0]})[0]||{}).n:fl.length?fl.length+' features':'','Features');
   var n=(f.stU?1:0)+(f.stN?1:0)+(!f.stA?1:0)+(f.src?1:0)+(f.deck!==''?1:0)+(f.hasPh?1:0)+(f.notSent?1:0);
   set('bMore',n?'More ('+n+')':'','More');
-  var any=f.q||f.boro||f.areas.length||f.types.length||f.sfMin||f.sfMax||f.pMin||f.pMax||n||areas.length;$('resetBtn').hidden=!any;$('resetMap').hidden=!any;
+  var any=f.q||f.boro||f.areas.length||f.types.length||(f.feats&&f.feats.length)||f.sfMin||f.sfMax||f.pMin||f.pMax||n||areas.length;$('resetBtn').hidden=!any;$('resetMap').hidden=!any;
 }
 function chips(){
   var mk=function(el,list,a,b){el.innerHTML=list.map(function(c,i){var on=String($(a).value)===String(c[1])&&String($(b).value)===String(c[2]);return '<button class="btn small'+(on?' on':'')+'" type="button" data-chip="'+a+','+b+','+c[1]+','+c[2]+'">'+c[0]+'</button>'}).join('')};
   mk($('sizeChips'),SIZES,'sfMin','sfMax');mk($('priceChips'),PRICES[$('pMode').value]||PRICES.psf,'pMin','pMax');
 }
+/* Features read from each space's notes (deck bullets, lease and condition). Pick several: a space must have all of them. */
+var fFeats={},FEATS=(function(){
+  var R=function(re){return function(t){return re.test(t)}};
+  var ceil=function(t){
+    if(/high[- ](open |exposed |slab |beamed )?ceil|soaring|double[- ]height|tall ceil|loft[- ]?like ceil|cathedral ceil/.test(t))return true;
+    var re=/(\d{2})\s*(?:'|’|′|ft\.?|foot|feet|-foot)?\s*\+?\s*(?:high |open |exposed |slab |clear |tall )*(?:ceil|clear height)|(?:ceiling heights?|clear height)[^\d•]{0,14}(\d{2})/g,m;
+    while((m=re.exec(t))){var n=+(m[1]||m[2]);if(n>=12&&n<=60)return true}return false};
+  return [
+   {g:'Use',k:'food',n:'Restaurant or food use',t:R(/restaurant|food use|food service|food hall|caf[eé]\b|bakery|eatery|venting|vented|kitchen exhaust|grease trap|\bhood\b|black iron|cooking|commercial kitchen/),a:/restaurant|food use|\bcafe\b|bakery|vented|venting|commercial kitchen/},
+   {g:'Use',k:'bar',n:'Bar or liquor license',t:function(t,s){return /liquor|\bfull bar\b|\bwine bar\b|nightclub|tavern|cabaret|beer (and|&) wine|\bbar (and|&) |cocktail/.test(t)||(s.ty==='Retail'&&/\bbar\b|lounge/.test(t.replace(/(coffee|breakfast|snack|juice) bar/g,'')))},a:/liquor|\bbars?\b|nightclub|cocktail/},
+   {g:'Use',k:'showroom',n:'Showroom',t:R(/showroom/),a:/showroom/},
+   {g:'Use',k:'medical',n:'Medical',t:R(/medical|dental|exam room/),a:/medical|dental/},
+   {g:'The space',k:'ceil',n:'High ceilings',t:ceil,a:/high ceiling|tall ceiling|ceiling height/},
+   {g:'The space',k:'colfree',n:'Column free',t:R(/column[- ]?free|no columns|columnless/),a:/column[- ]?free|no columns/},
+   {g:'The space',k:'light',n:'Great light or large windows',t:R(/natural light|large windows|oversized windows|big windows|floor[- ]to[- ]ceiling|wall of windows|\bbright\b|sun[- ]?(lit|drenched|ny|light)|great light|windows on (two|three|four|all|2|3|4)|exposures|windowed/),a:/natural light|large windows|big windows|great light|bright|sunny|lots of light/},
+   {g:'The space',k:'corner',n:'Corner',t:R(/corner/),a:/corner/},
+   {g:'The space',k:'fullfloor',n:'Full floor',t:R(/full[- ]floor|entire floor/),a:/full floor|entire floor/},
+   {g:'The space',k:'open',n:'Open layout or loft',t:R(/open (plan|layout|space|floor|area|work)|bullpen|\bloft/),a:/open (plan|layout|space)|\bloft/},
+   {g:'The space',k:'views',n:'Views',t:R(/\bviews?\b/),a:/\bviews?\b/},
+   {g:'The space',k:'skylight',n:'Skylight',t:R(/skylight/),a:/skylight/},
+   {g:'The space',k:'outdoor',n:'Terrace or outdoor space',t:R(/terrace|roof[- ]?deck|rooftop|outdoor|patio|balcon|backyard|garden|setback/),a:/terrace|roof ?deck|rooftop|outdoor|patio|balcony|backyard/},
+   {g:'Built in',k:'kitchen',n:'Kitchen or pantry',t:R(/kitchen|pantry/),a:/kitchen|pantry/},
+   {g:'Built in',k:'bath',n:'Private bathrooms',t:R(/private (bath|rest ?room)|in[- ]suite (bath|rest)|ada (bath|rest)|(bath|rest ?)rooms? (in|within)|\d\s*(bath|rest ?room)|own (bath|rest)/),a:/private (bath|rest ?room)|own bathroom/},
+   {g:'Built in',k:'offices',n:'Private offices',t:R(/private office|\d\s*offices?\b|windowed offices/),a:/private offices?/},
+   {g:'Built in',k:'conf',n:'Conference room',t:R(/conference|board ?room|meeting room/),a:/conference|boardroom|meeting room/},
+   {g:'Built in',k:'furn',n:'Furnished or move-in ready',t:R(/furnish|plug[- ]?(and|&|n)[- ]?play|turn[- ]?key|move[- ]?in (ready|condition)/),a:/furnished|plug and play|turn ?key|move ?in ready/},
+   {g:'Built in',k:'reno',n:'Renovated or new build-out',t:R(/renovat|brand new|newly built|new build|new install|newly constructed/),a:/renovated|brand new|newly built/},
+   {g:'Built in',k:'brick',n:'Exposed brick',t:R(/brick/),a:/brick/},
+   {g:'Built in',k:'floors',n:'Hardwood or concrete floors',t:R(/hardwood|wood floor|polished concrete|concrete floor/),a:/hardwood|wood floors?|concrete floors?/},
+   {g:'Built in',k:'shower',n:'Shower',t:R(/shower/),a:/shower/},
+   {g:'Access',k:'front',n:'Street frontage',t:function(t,s){return /frontage|storefront|street[- ]level|private entrance/.test(t)||(s.ty==='Retail'&&/ground|1st|first|street|store/i.test(s.s||''))},a:/frontage|storefront|street level/},
+   {g:'Access',k:'dock',n:'Loading dock or drive-in',t:R(/loading dock|\bdocks?\b|drive[- ]?ins?\b|roll[- ]?up|overhead door/),a:/loading dock|drive ?in|roll ?up/},
+   {g:'Access',k:'elev',n:'Freight or direct elevator',t:R(/freight|private elevator|direct elevator|elevator (opens|to the space)|key[- ]?lock/),a:/freight|direct elevator|private elevator/},
+   {g:'Access',k:'lobby',n:'Attended lobby',t:R(/attended lobby|doorman|concierge/),a:/attended lobby|doorman|concierge/},
+   {g:'Access',k:'247',n:'24/7 access',t:R(/24\s?\/?\s?7|24[- ]hour/),a:/24 ?\/? ?7|24 hour/},
+   {g:'Access',k:'ac',n:'Tenant-controlled AC',t:R(/tenant[- ]controlled/),a:/tenant controlled/},
+   {g:'Access',k:'lower',n:'Basement or lower level',t:function(t,s){return /basement|lower level|cellar/.test(t+' '+(s.s||'').toLowerCase())},a:/basement|lower level|cellar/},
+   {g:'Lease',k:'sublease',n:'Sublease',t:function(t,s){return s.lt==='Sublease'||/sublease|sublet/.test(t)},a:/sublease|sublet/}
+  ];
+})();
+function featOf(s){if(!s._ft){var t=[s.d,s.dk,s.cd,s.lt].filter(Boolean).join(' • ').toLowerCase(),o={};FEATS.forEach(function(x){if(x.t(t,s))o[x.k]=1});s._ft=o}return s._ft}
+var _getF=getF,_setF=setF;
+getF=function(){var f=_getF();f.feats=Object.keys(fFeats);return f};
+setF=function(f){fFeats={};(f.feats||[]).forEach(function(k){fFeats[k]=1});_setF(f)};
+function drawFeats(){
+  if(!SP.length)return;
+  if(!FEATS.cnt){FEATS.cnt={};SP.forEach(function(s){if(s.st==='Not available')return;var o=featOf(s);for(var k in o)FEATS.cnt[k]=(FEATS.cnt[k]||0)+1})}
+  var g='',out='';FEATS.forEach(function(x){var c=FEATS.cnt[x.k]||0;if(!c&&!fFeats[x.k])return;if(x.g!==g){g=x.g;out+='<h3>'+g+'</h3>'}out+='<label class="chk"><input type="checkbox" data-feat="'+x.k+'"'+(fFeats[x.k]?' checked':'')+'>'+esc(x.n)+'<em>'+c+'</em></label>'});
+  $('featList').innerHTML=out;
+}
 function drawLists(){
+  drawFeats();
   var q=$('areaQ').value.toLowerCase(),boro=$('boro').value;
   $('areaList').innerHTML=AREAS.filter(function(a){return (!q||a.n.toLowerCase().indexOf(q)>=0)&&(!boro||a.b[boro])}).map(function(a){return '<label class="chk"><input type="checkbox" data-area="'+esc(a.n)+'"'+(fAreas[a.n]?' checked':'')+'>'+esc(a.n)+'<em>'+a.c+'</em></label>'}).join('')||'<p class="note">No area matches.</p>';
   $('typeList').innerHTML=TYPES.map(function(t){return '<label class="chk"><input type="checkbox" data-type="'+esc(t.n)+'"'+(fTypes[t.n]?' checked':'')+'>'+esc(t.n)+'<em>'+t.c+'</em></label>'}).join('');
@@ -670,9 +725,10 @@ function parseAsk(t){
   if(Object.keys(ty).length)got++;
   if(/photo|picture/.test(x)){f.hasPh=true;got++}
   if(/\bvts\b/.test(x)){f.src='vts';got++}
+  f.feats=FEATS.filter(function(z){return z.a&&z.a.test(x)}).map(function(z){return z.k});if(f.feats.length)got++;
   f.areas=Object.keys(ar);f.types=Object.keys(ty);f.q=got?'':t.trim();f.ask=t.trim();return f;
 }
-function summary(){var p=[];['bArea','bSize','bPrice','bType'].forEach(function(id){if($(id).classList.contains('act'))p.push($(id).textContent)});var o=function(n){var v=n%100,t=(v>10&&v<14)?'th':(['th','st','nd','rd'][n%10]||'th');return n+t};if(snMin!==''&&snMax!=='')p.push(o(snMin)+' to '+o(snMax)+' St');else if(snMax!=='')p.push('up to '+o(snMax)+' St');else if(snMin!=='')p.push(o(snMin)+' St and up');if(fq)p.push('“'+fq+'”');return p.join(', ')}
+function summary(){var p=[];['bArea','bSize','bPrice','bType','bFeat'].forEach(function(id){if($(id).classList.contains('act'))p.push($(id).textContent)});var o=function(n){var v=n%100,t=(v>10&&v<14)?'th':(['th','st','nd','rd'][n%10]||'th');return n+t};if(snMin!==''&&snMax!=='')p.push(o(snMin)+' to '+o(snMax)+' St');else if(snMax!=='')p.push('up to '+o(snMax)+' St');else if(snMin!=='')p.push(o(snMin)+' St and up');if(fq)p.push('“'+fq+'”');return p.join(', ')}
 function runAsk(){
   var t=$('q').value.trim();if(!t){setF(DEF);apply();$('askOut').textContent='';return}
   var keepSort=$('sort').value,f=parseAsk(t);f.sort=keepSort;setF(f);apply();
@@ -781,7 +837,7 @@ function ui(saved){
     Array.prototype.forEach.call($('presets').children,function(x){x.classList.toggle('on',x===b)});
     try{if(p==='sat')map.setStyle('mapbox://styles/mapbox/standard-satellite');else if(was==='sat')map.setStyle('mapbox://styles/mapbox/standard');else map.setConfigProperty('basemap','lightPreset',p)}catch(err){}
   });
-  document.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.area){if(t.checked)fAreas[t.dataset.area]=1;else delete fAreas[t.dataset.area];apply();if(Object.keys(fAreas).length)fitAll()}else if(t.dataset&&t.dataset.type){if(t.checked)fTypes[t.dataset.type]=1;else delete fTypes[t.dataset.type];apply()}});
+  document.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.area){if(t.checked)fAreas[t.dataset.area]=1;else delete fAreas[t.dataset.area];apply();if(Object.keys(fAreas).length)fitAll()}else if(t.dataset&&t.dataset.feat){if(t.checked)fFeats[t.dataset.feat]=1;else delete fFeats[t.dataset.feat];apply()}else if(t.dataset&&t.dataset.type){if(t.checked)fTypes[t.dataset.type]=1;else delete fTypes[t.dataset.type];apply()}});
   document.addEventListener('click',function(e){
     var t=e.target,pb=t.closest('[data-pop]'),inside=t.closest('.popv');
     Array.prototype.forEach.call(document.querySelectorAll('.popv'),function(p){if(pb&&p.id===pb.dataset.pop)p.hidden=!p.hidden;else if(p!==inside)p.hidden=true});
@@ -837,6 +893,10 @@ if(window.LOCUS_GATE)window.LOCUS_GATE(function(){start(null)});else if(window.c
 #bar>.pillwrap>.pill,#bar>.btn{background:transparent;border-color:#ffffff47;color:var(--color-on-accent)}
 #bar>.pillwrap>.pill:hover,#bar>.btn:hover{background:#ffffff1a}
 #bar>.pillwrap>.pill.act{background:var(--color-on-accent);color:var(--color-text-primary);border-color:var(--color-on-accent)}
+.popv.wide{width:340px}
+.scroll.tall{max-height:min(60vh,520px);overflow-y:auto}
+#featList h3{margin:10px 0 4px}
+#featList h3:first-child{margin-top:0}
 .sp1b{display:flex;gap:6px;flex:none}
 .galw{position:relative}
 .card .galw{grid-column:1/-1;margin:-11px -12px 8px}
