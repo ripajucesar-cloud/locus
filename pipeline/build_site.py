@@ -125,7 +125,7 @@ os.makedirs(OUT, exist_ok=True)
 # Google sign-in client for "Email this space". A client ID is public by design; it only works from locus-brokerage.com.
 GOOGLE_CLIENT_ID = '709279443717-501hb974kpgb7u31eou57cc48hfsecsh.apps.googleusercontent.com'
 assert h.count('<body>') == 1
-h = h.replace('<body>', '<body>\n<script>window.LOCUS_GOOGLE_CLIENT_ID="' + GOOGLE_CLIENT_ID + '"</script>')
+h = h.replace('<body>', '<body>\n<script>window.LOCUS_OPEN_MAP=1;window.LOCUS_GOOGLE_CLIENT_ID="' + GOOGLE_CLIENT_ID + '"</script>')
 open(f'{OUT}/index.html', 'w').write(h)
 for f in ('tokens.css', 'tour.css', 'tour.js', 'glyphs.js', 'logos.json', 'logo.svg', 'font.css', 'OFL.txt'):
     shutil.copy(f'{SRC}/{f}', f'{OUT}/{f}')
