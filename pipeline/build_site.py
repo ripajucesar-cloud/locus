@@ -28,6 +28,8 @@ GATE = r'''<style>
 #gateField{display:grid;gap:var(--spacing-3)}
 #gateField[hidden]{display:none}
 #gateBox #gateLink{background:transparent;color:var(--color-text-primary);border:1px solid var(--color-border-control);font-weight:var(--font-weight-medium);margin-top:var(--spacing-2)}
+#gateBox #gateShowWrap{flex-direction:row;align-items:center;gap:var(--spacing-2);font-size:var(--font-size-base);color:var(--color-text-primary)}
+#gateBox #gateShow{width:16px;height:16px;padding:0;accent-color:var(--color-accent)}
 #gateBox label{display:flex;flex-direction:column;gap:var(--spacing-1);font-size:var(--font-size-sm);color:var(--color-text-secondary)}
 #gateBox input{height:40px;padding:0 var(--spacing-3);border:1px solid var(--color-border-control);border-radius:var(--radius-element);font:var(--font-size-md) var(--font-family-body);color:var(--color-text-primary);background:var(--color-background-surface)}
 #gateBox input:focus{border-color:var(--color-accent);outline:0}
@@ -43,6 +45,7 @@ GATE = r'''<style>
     <div id="gateField" hidden>
       <label>Email<input type="email" id="gateEmail" name="email" autocomplete="username" required></label>
       <label>Password<input type="password" id="gatePass" name="password" autocomplete="current-password"></label>
+      <label id="gateShowWrap"><input type="checkbox" id="gateShow">Show password</label>
     </div>
     <button id="gateBtn" type="submit" hidden>Sign in</button>
     <button id="gateLink" type="button" hidden>Email me a sign-in link instead</button>
@@ -92,6 +95,7 @@ GATE = r'''<style>
     sb=window.supabase.createClient('__URL__','__KEY__');
     sb.auth.getSession().then(function(r){if(r.data&&r.data.session)enter();else{lead('Sign in to see the inventory.');form(true)}});
     sb.auth.onAuthStateChange(function(ev,session){if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))enter()});
+    $('gateShow').addEventListener('change',function(){$('gatePass').type=this.checked?'text':'password'});
     var busy=function(on){$('gateBtn').disabled=on;$('gateLink').disabled=on};
     $('gateBox').addEventListener('submit',function(e){
       e.preventDefault();var em=$('gateEmail').value.trim(),pw=$('gatePass').value;if(!em)return;
@@ -99,7 +103,7 @@ GATE = r'''<style>
       busy(true);say('Signing in.');
       sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){
         busy(false);
-        if(r.error){say(/invalid/i.test(r.error.message)?'That email and password do not match.':'That did not work: '+r.error.message);return}
+        if(r.error){say(/invalid/i.test(r.error.message)?'That email and password do not match. Tick Show password to check what was typed.':'That did not work: '+r.error.message);return}
         $('gatePass').value='';enter();
       });
     });
