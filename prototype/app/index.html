@@ -65,7 +65,7 @@ button,input,select{font:inherit;color:inherit}
       <h3>Borough</h3>
       <select id="boro" aria-label="Borough"><option value="">All boroughs and New Jersey</option></select>
       <h3>Neighborhoods</h3>
-      <input type="text" id="areaQ" placeholder="Type to find an area" aria-label="Find an area">
+      <input type="text" id="areaQ" placeholder="Type a neighborhood, or click one on the map" aria-label="Find a neighborhood">
       <div class="scroll" id="areaList"></div>
     </div></div>
   <div class="pillwrap"><button class="btn pill" type="button" data-pop="pSize" id="bSize">Size</button>
@@ -330,6 +330,7 @@ function calcSN(){
 }
 function apply(){
   if(!snDone)calcSN();
+  syncHoods();
   var f=getF();filtered=SP.filter(function(s){return pass(s,f)});perB={};
   filtered.forEach(function(s){(perB[s._b]=perB[s._b]||[]).push(s)});
   pills(f);refresh();render();saveLocal();snap();
@@ -379,7 +380,9 @@ function addBase(){
   }
   if(HOODS&&LAND&&!map.getSource('hoods')){
     map.addSource('hoods',{type:'geojson',data:HOODS});
-    map.addLayer({id:'hood-line',type:'line',source:'hoods',maxzoom:14.5,paint:{'line-color':MC.edge,'line-width':1,'line-dasharray':[3,3]}},before);
+    map.addLayer({id:'hood-fill',type:'fill',source:'hoods',paint:{'fill-color':MC.ink,'fill-opacity':0.001}},before);
+    map.addLayer({id:'hood-line',type:'line',source:'hoods',paint:{'line-color':MC.lb,'line-opacity':0.55,'line-width':['interpolate',['linear'],['zoom'],9,0.5,13,1.2,16,1.8]}},before);
+    syncHoods();
   }
   if(STREETS&&LAND&&!map.getSource('streets')){
     map.addSource('streets',{type:'geojson',data:STREETS,tolerance:0.2});
@@ -390,7 +393,7 @@ function addBase(){
   }
   if(HOODS&&LAND&&!map.getSource('hoodpts')){
     map.addSource('hoodpts',{type:'geojson',data:fc(HOODS.features.map(function(f){var a=1e9,b=1e9,c=-1e9,d=-1e9,walk=function(x){if(typeof x[0]==='number'){if(x[0]<a)a=x[0];if(x[0]>c)c=x[0];if(x[1]<b)b=x[1];if(x[1]>d)d=x[1]}else x.forEach(walk)};walk(f.geometry.coordinates);return {type:'Feature',properties:{n:f.properties.n},geometry:{type:'Point',coordinates:[(a+c)/2,(b+d)/2]}}}))});
-    map.addLayer({id:'hood-name',type:'symbol',source:'hoodpts',minzoom:10.8,maxzoom:15,layout:{'text-field':['get','n'],'text-font':T,'text-size':11.5,'text-transform':'uppercase','text-letter-spacing':0.08,'text-max-width':7},paint:{'text-color':MC.lb,'text-halo-color':MC.st,'text-halo-width':1.5}},before);
+    map.addLayer({id:'hood-name',type:'symbol',source:'hoodpts',minzoom:10.8,maxzoom:16,layout:{'text-field':['get','n'],'text-font':T,'text-size':11.5,'text-transform':'uppercase','text-letter-spacing':0.08,'text-max-width':7},paint:{'text-color':MC.lb,'text-halo-color':MC.st,'text-halo-width':1.5}},before);
   }
 }
 
@@ -474,7 +477,7 @@ function hot(k){if(map.getSource('hl')){var l=k&&perB[k];map.getSource('hl').set
   Array.prototype.forEach.call(document.querySelectorAll('.card.hot'),function(c){c.classList.remove('hot')});}
 
 /* ---------- plain-language requirement box ---------- */
-var ALIAS={'fidi':'Financial District','garment':'Garment District','fashion district':'Garment District','ues':'Upper East Side','uws':'Upper West Side','lic':'Long Island City','nomad':'Flatiron','times square':'Times Square','union sq':'Union Square','hells kitchen':"Hell's Kitchen"};
+var ALIAS={'fidi':'Financial District','garment':'Garment District','fashion district':'Garment District','ues':'Upper East Side','uws':'Upper West Side','lic':'Long Island City','times square':'Times Square','union sq':'Union Square','hells kitchen':"Hell's Kitchen"};
 function parseAsk(t){
   var f=JSON.parse(JSON.stringify(DEF)),ar={},ty={},x=' '+t.toLowerCase().replace(/[’']/g,'')+' ',got=0,m;
   var OR='(\\d{1,3})(?:st|nd|rd|th)',TAIL='(?:\\s*(?:streets?|st)\\b\\.?)?',cut=function(m){x=x.slice(0,m.index)+' '+x.slice(m.index+m[0].length)};
@@ -498,7 +501,7 @@ function parseAsk(t){
   }
   var has=function(w){return new RegExp('(^|[^a-z])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z]|$)').test(x)};
   [['Manhattan','manhattan'],['Brooklyn','brooklyn'],['Queens','queens'],['Bronx','bronx'],['New Jersey','new jersey'],['New Jersey','jersey'],['New Jersey','nj']].forEach(function(b){if(!f.boro&&has(b[1])){f.boro=b[0];got++}});
-  var names={};AREAS.forEach(function(a){names[a.n.toLowerCase().replace(/[’']/g,'')]=a.n});
+  var names={};AREAS.forEach(function(a){var k=a.n.toLowerCase().replace(/[’']/g,'');names[k]=a.n;if(/ district$/.test(k))names[k.replace(/ district$/,'')]=a.n});
   Object.keys(names).forEach(function(k){if(['manhattan','brooklyn','queens','bronx','new jersey'].indexOf(k)<0&&has(k))ar[names[k]]=1});
   Object.keys(ALIAS).forEach(function(k){if(has(k)&&names[ALIAS[k].toLowerCase().replace(/[’']/g,'')])ar[ALIAS[k]]=1});
   if(Object.keys(ar).length)got++;
@@ -579,7 +582,9 @@ function ui(saved){
   map.on('moveend',function(){if(tab==='res')render()});
   map.on('click',function(e){
     if(drawMode){drawPts.push([+e.lngLat.lat.toFixed(6),+e.lngLat.lng.toFixed(6)]);draft();return}
-    var k=hit(e.point);if(k)openPop(k);
+    var k=hit(e.point);if(k){openPop(k);return}
+    if(map.getLayer('hood-fill')){var hf=map.queryRenderedFeatures(e.point,{layers:['hood-fill']});
+      if(hf.length){var n=(hf.filter(function(f){return f.properties.c})[0]||hf[0]).properties.n;if(fAreas[n])delete fAreas[n];else fAreas[n]=1;drawLists();apply()}}
   });
   map.on('dblclick',function(){if(drawMode)finishDraw()});
   map.on('mousemove',function(e){
@@ -629,11 +634,25 @@ function ui(saved){
   $('list').addEventListener('mouseleave',function(){hot(null)});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('tourOv').hidden){if(!document.querySelector('.tr-lb'))closeTour();return}if(drawMode)setDraw(null);Array.prototype.forEach.call(document.querySelectorAll('.popv'),function(p){p.hidden=true})}else if(e.key==='Enter'&&e.target.id!=='q'){if(drawMode){e.preventDefault();finishDraw()}else if(e.target.dataset&&e.target.dataset.card)e.target.click()}});
 }
+/* Every space gets the neighborhood its map point falls in. Broker submarkets (Garment District, NoMad, Hudson Yards…) are checked before the general neighborhoods; a space outside every outline keeps the area named in its deck. */
+function tagHoods(){
+  if(!HOODS||!HOODS.features)return;
+  var H=HOODS.features.map(function(f){var a=1e9,b=1e9,c=-1e9,d=-1e9,polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
+    polys.forEach(function(p){p[0].forEach(function(x){if(x[0]<a)a=x[0];if(x[0]>c)c=x[0];if(x[1]<b)b=x[1];if(x[1]>d)d=x[1]})});
+    return {n:f.properties.n,c:f.properties.c?1:0,bb:[a,b,c,d],polys:polys}}).sort(function(x,y){return y.c-x.c});
+  var inRing=function(x,y,r){var q=false;for(var i=0,j=r.length-1;i<r.length;j=i++){var xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)q=!q}return q};
+  SP.forEach(function(s){
+    s.ar0=s.ar;
+    for(var i=0;i<H.length;i++){var h=H[i];if(s.lo<h.bb[0]||s.lo>h.bb[2]||s.la<h.bb[1]||s.la>h.bb[3])continue;
+      for(var k=0;k<h.polys.length;k++){var p=h.polys[k];if(inRing(s.lo,s.la,p[0])&&!p.slice(1).some(function(o){return inRing(s.lo,s.la,o)})){s.ar=h.n;return}}}
+  });
+}
+function syncHoods(){if(map&&map.getLayer&&map.getLayer('hood-fill'))map.setPaintProperty('hood-fill','fill-opacity',['case',['in',['get','n'],['literal',Object.keys(fAreas)]],0.14,0.001])}
 function start(saved){
   var get=function(n){return D?Promise.resolve(D[n]):fetch(n+'.json').then(function(r){return r.json()})};
   Promise.all([get('spaces'),get('decks'),get('hoods').catch(function(){return null})]).then(function(r){
-    SP=r[0];DECKS=r[1]||[];HOODS=r[2];var set={bo:{},ar:{},ty:{},dk:{}};
-    SP.forEach(function(s){BY[s.id]=s;s._b=s.la.toFixed(5)+','+s.lo.toFixed(5);s._t=[s.a,s.s,s.ar,s.bo,s.br,s.bc,s.id].join(' ').toLowerCase();if(s.bo)set.bo[s.bo]=1;if(s.ar){var a=set.ar[s.ar]=set.ar[s.ar]||{n:s.ar,c:0,b:{}};a.c++;if(s.bo)a.b[s.bo]=1}if(s.ty)set.ty[s.ty]=(set.ty[s.ty]||0)+1;(s.dk||[]).forEach(function(i){set.dk[i]=(set.dk[i]||0)+1})});
+    SP=r[0];DECKS=r[1]||[];HOODS=r[2];tagHoods();var set={bo:{},ar:{},ty:{},dk:{}};
+    SP.forEach(function(s){BY[s.id]=s;s._b=s.la.toFixed(5)+','+s.lo.toFixed(5);s._t=[s.a,s.s,s.ar,s.ar0,s.bo,s.br,s.bc,s.id].join(' ').toLowerCase();if(s.bo)set.bo[s.bo]=1;if(s.ar){var a=set.ar[s.ar]=set.ar[s.ar]||{n:s.ar,c:0,b:{}};a.c++;if(s.bo)a.b[s.bo]=1}if(s.ty)set.ty[s.ty]=(set.ty[s.ty]||0)+1;(s.dk||[]).forEach(function(i){set.dk[i]=(set.dk[i]||0)+1})});
     AREAS=Object.keys(set.ar).sort().map(function(k){return set.ar[k]});TYPES=Object.keys(set.ty).sort().map(function(k){return {n:k,c:set.ty[k]}});
     var fill=function(id,keys,lab){keys.forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=lab?lab(k):k;$(id).appendChild(o)})};
     fill('boro',Object.keys(set.bo).sort());
