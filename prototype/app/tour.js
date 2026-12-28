@@ -1,7 +1,7 @@
 /* Locus tour book renderer. Tour.mount(root,{list,title,client,edit,onRemove,land,streets}) -> {set(list),head(title,client),destroy()}.
    A space record: {id,a,s,ar,bo,sf,r,mo,ty,cd,lt,d,la,lo,g:[[sheet,row,w,rowsInSheet,sheetWidth],...]}. Photo sheets live in g/NNN.jpg, cells 480px tall. */
 var Tour=(function(){
-  var CELL=480,STRIP=250;
+  var CELL=480,STRIP=250,FILM=132;
   var AGENT={n:'César Ripa',c:'Norman Bobrow & Co.',p:'(267) 690-8956',e:'cesar@normanbobrow.com'};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   var fmt=function(n){return Number(n).toLocaleString('en-US')};
@@ -29,22 +29,25 @@ var Tour=(function(){
       (edit?'<div class="tr-edit"><button type="button" class="tr-rm" data-ed="'+esc(s.id)+'">'+(notes.length?'Edit bullet points':'Add bullet points')+'</button></div>':'')+
       '<a class="tr-maps" href="https://www.google.com/maps/search/?api=1&query='+s.la+','+s.lo+'" target="_blank" rel="noopener">Open in Google Maps</a></li>';
   }
-  function tok(n,d){try{return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||d}catch(e){return d}}
+  function tok(n,d){try{return getComputedStyle(document.querySelector('.tr')||document.documentElement).getPropertyValue(n).trim()||d}catch(e){return d}}
   /* Overview at the top of the list: one sentence on the range, then a row per space that jumps to it. */
   function range(list,k){var v=list.map(function(s){return s[k]}).filter(function(x){return x!=null});if(!v.length)return null;return [Math.min.apply(null,v),Math.max.apply(null,v)]}
   function initials(x){return String(x||'').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w.charAt(0).toUpperCase()}).join('')}
-  /* The cover: who it is for, what it is, the range at a glance, who sent it. */
-  function cover(list,m){
+  var PIN='<svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M9 1a6 6 0 0 0-6 6c0 4.2 6 10 6 10s6-5.8 6-10a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 9 4.8a2.2 2.2 0 0 1 0 4.4z"/></svg>';
+  /* The opening: who sent it, who it is for, what it is, the range at a glance, then one photo per space to jump to. */
+  function hero(list,m){
     var sf=range(list,'sf'),r=range(list,'r'),facts=[['Spaces',String(list.length)]];
     if(sf)facts.push(['Size',sf[0]===sf[1]?fmt(sf[0])+' SF':fmt(sf[0])+' to '+fmt(sf[1])+' SF']);
     if(r)facts.push(['Asking rent',(r[0]===r[1]?'$'+r[0]:'$'+r[0]+' to $'+r[1])+' per SF']);
-    var who=m.client||m.company,ok=/^[a-z0-9-]{1,40}$/.test(m.logo||'');
-    return '<li class="tr-cover">'+
+    var who=m.client||m.company,ok=/^[a-z0-9-]{1,40}$/.test(m.logo||''),pics=list.filter(function(s){return s.g&&s.g.length});
+    return '<div class="tr-bar"><div class="tr-brand">'+PIN+'Locus</div><div class="tr-agent"><b>'+esc(AGENT.n)+'</b><span>'+esc(AGENT.c)+'</span><a href="tel:'+AGENT.p.replace(/\D/g,'')+'">'+esc(AGENT.p)+'</a><a href="mailto:'+esc(AGENT.e)+'">'+esc(AGENT.e)+'</a></div></div>'+
+      '<div class="tr-hero-in">'+
       (who?'<div class="tr-cv-who">'+(ok?'<img class="tr-cv-logo" alt="'+esc(m.company||m.client)+'" src="logos/'+m.logo+'.png">':'<span class="tr-cv-mono" aria-hidden="true">'+esc(initials(m.company||m.client))+'</span>')+'<div><span>Prepared for</span><b>'+esc(who)+'</b>'+(m.client&&m.company?'<span>'+esc(m.company)+'</span>':'')+'</div></div>':'')+
       '<h1>'+esc(m.title||'Available spaces')+'</h1>'+
-      '<dl class="tr-cv-facts">'+facts.map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join('')+'</dl>'+
-      '<p class="tr-cv-by">Presented by '+esc(AGENT.n)+', '+esc(AGENT.c)+'</p></li>';
+      '<dl class="tr-cv-facts">'+facts.map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join('')+'</dl></div>'+
+      (pics.length>1?'<div class="tr-film">'+list.map(function(s,i){return s.g&&s.g.length?'<button type="button" data-go="'+esc(s.id)+'">'+cell(s.g[0],FILM,true,'')+'<span><b>'+(i+1)+'</b>'+esc(s.a)+'</span></button>':''}).join('')+'</div>':'');
   }
+  function closing(){return '<li class="tr-end"><h2>Like any of these?</h2><p>Send me the numbers and I will set up the tours.</p><div><a href="mailto:'+esc(AGENT.e)+'">Email '+esc(AGENT.n.split(' ')[0])+'</a><a href="tel:'+AGENT.p.replace(/\D/g,'')+'">Call '+esc(AGENT.p)+'</a></div></li>'}
   function intro(list){
     var sf=list.map(function(s){return s.sf}).filter(function(x){return x!=null}),r=list.map(function(s){return s.r}).filter(function(x){return x!=null}),line=[];
     var lo=function(a){return Math.min.apply(null,a)},hi=function(a){return Math.max.apply(null,a)};
@@ -67,11 +70,11 @@ var Tour=(function(){
   }
   function mount(root,o){
     var list=o.list||[],io=null,map=null,marks=[],byId={},mapReady=false,lb=null,box=null,moved=false,ro=null;
-    root.innerHTML='<div class="tr"><header class="tr-head"><div class="tr-brand"><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M9 1a6 6 0 0 0-6 6c0 4.2 6 10 6 10s6-5.8 6-10a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 9 4.8a2.2 2.2 0 0 1 0 4.4z"/></svg>Locus</div><div class="tr-agent"><b>'+esc(AGENT.n)+'</b><span>'+esc(AGENT.c)+'</span><a href="tel:'+AGENT.p.replace(/\D/g,'')+'">'+esc(AGENT.p)+'</a><a href="mailto:'+esc(AGENT.e)+'">'+esc(AGENT.e)+'</a></div></header><div class="tr-body"><ol class="tr-list"></ol><div class="tr-mapwrap"><div class="tr-map"></div></div></div></div>';
-    var q=function(s){return root.querySelector(s)},ol=q('.tr-list'),meta={title:o.title||'',client:o.client||'',company:o.company||'',logo:o.logo||''},notes=o.notes||{};
+    root.innerHTML='<div class="tr"><header class="tr-hero"></header><div class="tr-body"><ol class="tr-list"></ol><div class="tr-mapwrap"><div class="tr-map"></div></div></div></div>';
+    var q=function(s){return root.querySelector(s)},ol=q('.tr-list'),sc=q('.tr'),meta={title:o.title||'',client:o.client||'',company:o.company||'',logo:o.logo||''},notes=o.notes||{};
     function head(m){
       if(m)for(var k in m)meta[k]=m[k];
-      var c=ol.querySelector('.tr-cover');if(c)c.outerHTML=cover(list,meta);
+      q('.tr-hero').innerHTML=hero(list,meta);
     }
     function lazy(){
       var els=ol.querySelectorAll('.tr-ph[data-bg]');
@@ -104,7 +107,7 @@ var Tour=(function(){
     /* The map follows the reader: the space being read is the pin in focus; at the cover it shows them all. */
     var act=null,raf=0,calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
     function spy(){
-      raf=0;var cards=ol.querySelectorAll('.tr-card'),top=ol.getBoundingClientRect().top,line=top+ol.clientHeight*0.4,cur=null;
+      raf=0;var cards=ol.querySelectorAll('.tr-card'),top=sc.getBoundingClientRect().top,line=top+sc.clientHeight*0.45,cur=null;
       for(var i=0;i<cards.length;i++){if(cards[i].getBoundingClientRect().top<=line)cur=cards[i];else break}
       var id=cur?cur.getAttribute('data-id'):null;if(id===act)return;
       if(act&&byId[act])byId[act].classList.remove('on');
@@ -117,8 +120,8 @@ var Tour=(function(){
     }
     function go(id){var el=ol.querySelector('.tr-card[data-id="'+id+'"]');if(!el)return;el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(function(){el.classList.remove('flash')},1400)}
     function set(l){
-      list=l;act=null;
-      ol.innerHTML=list.length?cover(list,meta)+(list.length>1?intro(list):'')+list.map(function(s,i){return card(s,i,o.edit,notes[s.id])}).join(''):'<li class="tr-empty"><b>No spaces in this list.</b>Every space was removed. Restore one or go back to the search.</li>';
+      list=l;act=null;head();
+      ol.innerHTML=list.length?(list.length>1?intro(list):'')+list.map(function(s,i){return card(s,i,o.edit,notes[s.id])}).join('')+(o.edit?'':closing()):'<li class="tr-empty"><b>No spaces in this list.</b>Every space was removed. Restore one or go back to the search.</li>';
       lazy();pins();spy();
     }
     function nav(strip){var kids=strip.children,x=strip.scrollLeft,i=0;for(var k=0;k<kids.length;k++){if(kids[k].offsetLeft-strip.offsetLeft<=x+8)i=k}
@@ -145,13 +148,16 @@ var Tour=(function(){
         box.innerHTML='<label>Bullet points, one per line<textarea rows="5"></textarea></label><button type="button" class="tr-rm" data-sv="'+esc(id)+'">Save</button><button type="button" class="tr-rm" data-cx>Cancel</button>';
         var ta=box.querySelector('textarea');ta.value=bullets(sp,notes[id]).join('\n');ta.focus();return}
       if(t.hasAttribute('data-sv')){var id2=t.getAttribute('data-sv'),val=t.parentNode.querySelector('textarea').value.split('\n').map(function(x){return x.trim()}).filter(Boolean).join('\n');
-        notes[id2]=val;if(o.onNotes)o.onNotes(id2,val);var y=ol.scrollTop;set(list);ol.scrollTop=y;return}
-      if(t.hasAttribute('data-cx')){var y2=ol.scrollTop;set(list);ol.scrollTop=y2;return}
+        notes[id2]=val;if(o.onNotes)o.onNotes(id2,val);var y=sc.scrollTop;set(list);sc.scrollTop=y;return}
+      if(t.hasAttribute('data-cx')){var y2=sc.scrollTop;set(list);sc.scrollTop=y2;return}
       if(t.classList.contains('tr-nav')){step(t.parentNode.querySelector('.tr-strip'),+t.getAttribute('data-d'));return}
       if(t.classList.contains('tr-ph')){var c=t.closest('.tr-card'),s=list.filter(function(x){return x.id===c.getAttribute('data-id')})[0];if(s)light(s,[].indexOf.call(t.parentNode.children,t))}});
-    ol.addEventListener('scroll',function(e){if(e.target===ol){if(!raf)raf=requestAnimationFrame(spy)}else if(e.target.classList&&e.target.classList.contains('tr-strip'))sync(e.target)},true);
+    sc.addEventListener('scroll',function(e){if(e.target===sc){if(!raf)raf=requestAnimationFrame(spy)}else if(e.target.classList&&e.target.classList.contains('tr-strip'))sync(e.target)},true);
     var hov=function(on){return function(e){var c=e.target.closest&&e.target.closest('.tr-card');if(c&&byId[c.getAttribute('data-id')])byId[c.getAttribute('data-id')].classList.toggle('on',on||c.getAttribute('data-id')===act)}};
     ol.addEventListener('mouseover',hov(true));ol.addEventListener('mouseout',hov(false));
+    q('.tr-hero').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-go]');if(b)go(b.getAttribute('data-go'))});
+    var fit=function(){sc.style.setProperty('--tr-h',sc.clientHeight+'px')};fit();
+    if(window.ResizeObserver){var ro2=new ResizeObserver(fit);ro2.observe(sc)}
     document.addEventListener('keydown',key,true);
     function startMap(land,streets){
       if(map||!window.maplibregl)return;
