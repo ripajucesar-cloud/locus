@@ -33,7 +33,7 @@ var Tour=(function(){
   /* Overview at the top of the list: one sentence on the range, then a row per space that jumps to it. */
   function range(list,k){var v=list.map(function(s){return s[k]}).filter(function(x){return x!=null});if(!v.length)return null;return [Math.min.apply(null,v),Math.max.apply(null,v)]}
   function initials(x){return String(x||'').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w.charAt(0).toUpperCase()}).join('')}
-  var PIN='<svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M9 1a6 6 0 0 0-6 6c0 4.2 6 10 6 10s6-5.8 6-10a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 9 4.8a2.2 2.2 0 0 1 0 4.4z"/></svg>';
+  var PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 1.5a8 8 0 0 0-8 8c0 5.6 8 13 8 13s8-7.4 8-13a8 8 0 0 0-8-8zM9 13.6V9.4a3 3 0 0 1 6 0v4.2z"/></svg>';
   /* The opening: who sent it, who it is for, what it is, the range at a glance, then one photo per space to jump to. */
   function hero(list,m){
     var sf=range(list,'sf'),r=range(list,'r'),facts=[['Spaces',String(list.length)]];

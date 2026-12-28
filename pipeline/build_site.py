@@ -40,7 +40,7 @@ GATE = r'''<style>
 </style>
 <div id="gate">
   <form id="gateBox" autocomplete="on">
-    <h1><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M9 1a6 6 0 0 0-6 6c0 4.2 6 10 6 10s6-5.8 6-10a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 9 4.8a2.2 2.2 0 0 1 0 4.4z"/></svg>Locus</h1>
+    <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 1.5a8 8 0 0 0-8 8c0 5.6 8 13 8 13s8-7.4 8-13a8 8 0 0 0-8-8zM9 13.6V9.4a3 3 0 0 1 6 0v4.2z"/></svg>Locus</h1>
     <p id="gateLead">Checking your sign-in.</p>
     <div id="gateField" hidden>
       <label>Email<input type="email" id="gateEmail" name="email" autocomplete="username" required></label>

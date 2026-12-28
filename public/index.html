@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <!--EXTRA-HEAD-->
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="stylesheet" href="tokens.css">
 <style>
 /* Layout idea: listings-site pattern. Filter pills across the top, map on the left, results list on the right that follows the map. One light theme: the Astryx Neutral tokens in tokens.css (Figtree, true-neutral grays, a near-black accent). Hallmark floor rules apply: no tracked capitals, no dot-joined strings, colours through tokens. */
@@ -59,7 +60,7 @@ button,input,select{font:inherit;color:inherit}
 </style>
 <div id="app">
 <header id="bar">
-  <h1 id="brand"><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M9 1a6 6 0 0 0-6 6c0 4.2 6 10 6 10s6-5.8 6-10a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 9 4.8a2.2 2.2 0 0 1 0 4.4z"/></svg>Locus</h1>
+  <h1 id="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 1.5a8 8 0 0 0-8 8c0 5.6 8 13 8 13s8-7.4 8-13a8 8 0 0 0-8-8zM9 13.6V9.4a3 3 0 0 1 6 0v4.2z"/></svg>Locus</h1>
   <form id="askForm" autocomplete="off"><input type="text" id="q" placeholder="Tell me what you need: 2,000 SF office in the Garment District under $50" aria-label="Describe the space you need"><button class="btn on" type="submit">Find</button></form>
   <div class="pillwrap"><button class="btn pill" type="button" data-pop="pArea" id="bArea">Area</button>
     <div class="popv" id="pArea" hidden>
@@ -136,6 +137,7 @@ button,input,select{font:inherit;color:inherit}
   <div id="map" role="application" aria-label="Map of spaces"></div>
   <div id="fatal">The map cannot run inside this preview window. Download this file and open it from your Downloads folder in Chrome, or use the Locus tab in Claude.</div>
   <div id="mtools" class="glass">
+    <button class="btn small on" id="resetMap" type="button" hidden>Reset map</button>
     <button class="btn small" id="incBtn" type="button" title="Click points on the map to outline the area you want. Only spaces inside it are shown.">Draw search area</button>
     <button class="btn small rose" id="excBtn" type="button" title="Click points on the map to outline an area to leave out.">Draw area to exclude</button>
     <button class="btn small" id="finBtn" type="button" hidden>Finish</button>
@@ -265,7 +267,7 @@ a{color:var(--color-text-primary)}
 </style>
 <div id="gate">
   <form id="gateBox" autocomplete="on">
-    <h1><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M9 1a6 6 0 0 0-6 6c0 4.2 6 10 6 10s6-5.8 6-10a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 9 4.8a2.2 2.2 0 0 1 0 4.4z"/></svg>Locus</h1>
+    <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 1.5a8 8 0 0 0-8 8c0 5.6 8 13 8 13s8-7.4 8-13a8 8 0 0 0-8-8zM9 13.6V9.4a3 3 0 0 1 6 0v4.2z"/></svg>Locus</h1>
     <p id="gateLead">Checking your sign-in.</p>
     <div id="gateField" hidden>
       <label>Email<input type="email" id="gateEmail" name="email" autocomplete="username" required></label>
@@ -406,7 +408,7 @@ function pills(f){
   set('bType',f.types.length===1?f.types[0]:f.types.length?f.types.length+' types':'','Type');
   var n=(f.stU?1:0)+(f.stN?1:0)+(!f.stA?1:0)+(f.src?1:0)+(f.deck!==''?1:0)+(f.hasPh?1:0)+(f.notSent?1:0);
   set('bMore',n?'More ('+n+')':'','More');
-  var any=f.q||f.boro||f.areas.length||f.types.length||f.sfMin||f.sfMax||f.pMin||f.pMax||n||areas.length;$('resetBtn').hidden=!any;
+  var any=f.q||f.boro||f.areas.length||f.types.length||f.sfMin||f.sfMax||f.pMin||f.pMax||n||areas.length;$('resetBtn').hidden=!any;$('resetMap').hidden=!any;
 }
 function chips(){
   var mk=function(el,list,a,b){el.innerHTML=list.map(function(c,i){var on=String($(a).value)===String(c[1])&&String($(b).value)===String(c[2]);return '<button class="btn small'+(on?' on':'')+'" type="button" data-chip="'+a+','+b+','+c[1]+','+c[2]+'">'+c[0]+'</button>'}).join('')};
@@ -526,11 +528,21 @@ function sheetURL(s){return 'g/'+('00'+s.g[0][0]).slice(-3)+'.jpg'}
 function pic(s,mode){
   if(!hasPic(s))return '';
   if(STANDALONE)return '<img loading="lazy" alt="Photo of '+esc(s.a)+'" src="'+esc(s.ph)+'">';
-  var p=s.g[0];
-  return '<div class="spr" role="img" aria-label="Photo of '+esc(s.a)+'" data-bg="'+sheetURL(s)+'" style="background-size:'+(p[4]/p[2]*100).toFixed(2)+'% auto;'+(mode==='pop'?'background-image:url('+sheetURL(s)+');':'')+'background-position:0 '+(p[3]>1?(p[1]/(p[3]-1)*100).toFixed(3):0)+'%"></div>';
+  var p=s.g[0],n=s.g.length;
+  var one='<div class="spr" role="img" aria-label="Photo of '+esc(s.a)+'" data-bg="'+sheetURL(s)+'" style="background-size:'+(p[4]/p[2]*100).toFixed(2)+'% auto;'+(mode==='pop'?'background-image:url('+sheetURL(s)+');':'')+'background-position:0 '+(p[3]>1?(p[1]/(p[3]-1)*100).toFixed(3):0)+'%"></div>';
+  return n>1?'<div class="galw" data-gal="'+esc(s.id)+'" data-i="0">'+one+'<button type="button" class="gn" data-gn="-1" aria-label="Previous photo">‹</button><button type="button" class="gn" data-gn="1" aria-label="Next photo">›</button><span class="gc">1 / '+n+'</span></div>':one;
 }
 var sprIO=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.style.backgroundImage='url('+e.target.getAttribute('data-bg')+')';sprIO.unobserve(e.target)}})},{rootMargin:'300px'}):null;
 function lazyPics(root){[].forEach.call(root.querySelectorAll('.spr[data-bg]'),function(el){if(sprIO)sprIO.observe(el);else el.style.backgroundImage='url('+el.getAttribute('data-bg')+')'})}
+/* flip through a space's photos in place, on a card or in the map popup */
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-gn]');if(!b)return;e.stopPropagation();e.preventDefault();
+  var w=b.parentNode,s=BY[w.dataset.gal];if(!s||!s.g)return;
+  var n=s.g.length,i=(+w.dataset.i+ +b.dataset.gn+n)%n,p=s.g[i],el=w.querySelector('.spr');w.dataset.i=i;
+  if(sprIO)sprIO.unobserve(el);el.removeAttribute('data-bg');
+  el.style.backgroundImage='url(g/'+('00'+p[0]).slice(-3)+'.jpg)';el.style.backgroundSize=(p[4]/p[2]*100).toFixed(2)+'% auto';el.style.backgroundPosition='0 '+(p[3]>1?(p[1]/(p[3]-1)*100).toFixed(3):0)+'%';
+  w.querySelector('.gc').textContent=(i+1)+' / '+n;
+},true);
 function priceTxt(s){var p=[];if(s.r!=null)p.push('$'+s.r+'<small>/SF/yr</small>');if(s.mo!=null)p.push((s.r!=null?'<small>':'')+'$'+fmt(Math.round(s.mo))+(s.r!=null?'/mo</small>':'<small>/mo</small>'));return p.join(' <small>·</small> ')||'<small>Ask not known yet</small>'}
 function line(s){var p=[];if(s.sf!=null)p.push(fmt(s.sf)+' SF');if(s.r!=null)p.push('$'+s.r+'/SF');if(s.mo!=null)p.push('$'+fmt(Math.round(s.mo))+'/mo');return p.join(', ')||'No size or ask yet'}
 function stTag(s){return '<span class="tag '+(s.st==='Available'?'A':s.st==='Unconfirmed'?'U':'N')+'">'+esc(s.st)+'</span>'}
@@ -708,6 +720,7 @@ function ui(saved){
   $('incBtn').addEventListener('click',function(){setDraw(drawMode==='in'?null:'in')});
   $('excBtn').addEventListener('click',function(){setDraw(drawMode==='out'?null:'out')});
   $('finBtn').addEventListener('click',finishDraw);
+  $('resetMap').addEventListener('click',function(){$('resetBtn').click();closePop();try{map.flyTo({center:[-73.9855,40.7445],zoom:12.9,duration:700})}catch(e){}});
   $('clrAreas').addEventListener('click',function(){areas=[];syncAreas();apply()});
   $('d3Btn').addEventListener('click',function(){is3d=!is3d;$('d3Btn').classList.toggle('on',is3d);$('d3Btn').setAttribute('aria-pressed',is3d?'true':'false');map.easeTo({pitch:is3d?58:0,bearing:is3d?-17:0,duration:900})});
   $('copyBtn').addEventListener('click',function(){
@@ -775,6 +788,15 @@ if(window.LOCUS_GATE)window.LOCUS_GATE(function(){start(null)});else if(window.c
 #bar>.pillwrap>.pill,#bar>.btn{background:transparent;border-color:#ffffff47;color:var(--color-on-accent)}
 #bar>.pillwrap>.pill:hover,#bar>.btn:hover{background:#ffffff1a}
 #bar>.pillwrap>.pill.act{background:var(--color-on-accent);color:var(--color-text-primary);border-color:var(--color-on-accent)}
+.galw{position:relative}
+.card .galw{grid-column:1/-1;margin:-11px -12px 8px}
+.card .galw .spr{width:100%;margin:0}
+.gn{position:absolute;top:calc(50% - 16px);width:32px;height:32px;border-radius:var(--radius-full);border:0;background:var(--color-background-surface);color:var(--color-text-primary);box-shadow:var(--shadow-raised);font-size:var(--font-size-lg);line-height:1;cursor:pointer;display:grid;place-items:center}
+.gn[data-gn="-1"]{left:var(--spacing-2)}.gn[data-gn="1"]{right:var(--spacing-2)}
+.gn:hover{background:var(--color-background-muted)}
+.gc{position:absolute;right:var(--spacing-2);bottom:var(--spacing-2);background:var(--color-scrim);color:var(--color-on-scrim);font-size:var(--font-size-xs);font-variant-numeric:tabular-nums;padding:2px var(--spacing-2);border-radius:var(--radius-inner)}
+.pop .gc{bottom:var(--spacing-2)}
+#brand svg{width:24px;height:24px}
 #askOut{color:#b9c6d8}
 #askOut b{color:var(--color-on-accent)}
 .card h3,.card .addr,#tvTitle{font-family:var(--font-family-body)}
