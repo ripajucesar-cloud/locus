@@ -31,12 +31,26 @@ var Tour=(function(){
   }
   function tok(n,d){try{return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||d}catch(e){return d}}
   /* Overview at the top of the list: one sentence on the range, then a row per space that jumps to it. */
+  function range(list,k){var v=list.map(function(s){return s[k]}).filter(function(x){return x!=null});if(!v.length)return null;return [Math.min.apply(null,v),Math.max.apply(null,v)]}
+  function initials(x){return String(x||'').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w.charAt(0).toUpperCase()}).join('')}
+  /* The cover: who it is for, what it is, the range at a glance, who sent it. */
+  function cover(list,m){
+    var sf=range(list,'sf'),r=range(list,'r'),facts=[['Spaces',String(list.length)]];
+    if(sf)facts.push(['Size',sf[0]===sf[1]?fmt(sf[0])+' SF':fmt(sf[0])+' to '+fmt(sf[1])+' SF']);
+    if(r)facts.push(['Asking rent',(r[0]===r[1]?'$'+r[0]:'$'+r[0]+' to $'+r[1])+' per SF']);
+    var who=m.client||m.company,ok=/^[a-z0-9-]{1,40}$/.test(m.logo||'');
+    return '<li class="tr-cover">'+
+      (who?'<div class="tr-cv-who">'+(ok?'<img class="tr-cv-logo" alt="'+esc(m.company||m.client)+'" src="logos/'+m.logo+'.png">':'<span class="tr-cv-mono" aria-hidden="true">'+esc(initials(m.company||m.client))+'</span>')+'<div><span>Prepared for</span><b>'+esc(who)+'</b>'+(m.client&&m.company?'<span>'+esc(m.company)+'</span>':'')+'</div></div>':'')+
+      '<h1>'+esc(m.title||'Available spaces')+'</h1>'+
+      '<dl class="tr-cv-facts">'+facts.map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join('')+'</dl>'+
+      '<p class="tr-cv-by">Presented by '+esc(AGENT.n)+', '+esc(AGENT.c)+'</p></li>';
+  }
   function intro(list){
     var sf=list.map(function(s){return s.sf}).filter(function(x){return x!=null}),r=list.map(function(s){return s.r}).filter(function(x){return x!=null}),line=[];
     var lo=function(a){return Math.min.apply(null,a)},hi=function(a){return Math.max.apply(null,a)};
     if(sf.length)line.push(lo(sf)===hi(sf)?fmt(lo(sf))+' SF.':'Sizes from '+fmt(lo(sf))+' to '+fmt(hi(sf))+' SF.');
     if(r.length)line.push(lo(r)===hi(r)?'Asking $'+lo(r)+' per SF a year.':'Asking rents from $'+lo(r)+' to $'+hi(r)+' per SF a year.');
-    return '<li class="tr-intro"><p>'+esc(line.join(' '))+'</p><table><thead><tr><th scope="col"><span class="tr-vh">Number</span></th><th scope="col">Address</th><th scope="col">Floor</th><th scope="col" class="tr-r">Size</th><th scope="col" class="tr-r">Asking rent</th><th scope="col" class="tr-r">Monthly</th></tr></thead><tbody>'+
+    return '<li class="tr-intro"><table><thead><tr><th scope="col"><span class="tr-vh">Number</span></th><th scope="col">Address</th><th scope="col">Floor</th><th scope="col" class="tr-r">Size</th><th scope="col" class="tr-r">Asking rent</th><th scope="col" class="tr-r">Monthly</th></tr></thead><tbody>'+
       list.map(function(s,i){return '<tr data-go="'+esc(s.id)+'" tabindex="0"><td><span class="tr-num">'+(i+1)+'</span></td><td><b>'+esc(s.a)+'</b><span>'+esc(s.ar||s.bo||'')+'</span></td><td>'+esc(s.s||'')+'</td><td class="tr-r">'+(s.sf!=null?fmt(s.sf)+' SF':'On request')+'</td><td class="tr-r">'+(s.r!=null?'$'+s.r:(s.mo!=null?'':'On request'))+'</td><td class="tr-r">'+(s.mo!=null?'$'+fmt(Math.round(s.mo)):'')+'</td></tr>'}).join('')+'</tbody></table></li>';
   }
   function baseLayers(m,o){
@@ -53,15 +67,11 @@ var Tour=(function(){
   }
   function mount(root,o){
     var list=o.list||[],io=null,map=null,marks=[],byId={},mapReady=false,lb=null,box=null,moved=false,ro=null;
-    root.innerHTML='<div class="tr"><header class="tr-head"><div class="tr-brand"><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M9 1a6 6 0 0 0-6 6c0 4.2 6 10 6 10s6-5.8 6-10a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 9 4.8a2.2 2.2 0 0 1 0 4.4z"/></svg>Locus</div><div class="tr-logo" hidden></div><div class="tr-ttl"><h1></h1><p></p></div><div class="tr-agent"><b>'+esc(AGENT.n)+'</b><span>'+esc(AGENT.c)+'</span><span>'+esc(AGENT.p)+'</span><span>'+esc(AGENT.e)+'</span></div></header><div class="tr-body"><ol class="tr-list"></ol><div class="tr-mapwrap"><div class="tr-map"></div></div></div></div>';
+    root.innerHTML='<div class="tr"><header class="tr-head"><div class="tr-brand"><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M9 1a6 6 0 0 0-6 6c0 4.2 6 10 6 10s6-5.8 6-10a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 9 4.8a2.2 2.2 0 0 1 0 4.4z"/></svg>Locus</div><div class="tr-agent"><b>'+esc(AGENT.n)+'</b><span>'+esc(AGENT.c)+'</span><a href="tel:'+AGENT.p.replace(/\D/g,'')+'">'+esc(AGENT.p)+'</a><a href="mailto:'+esc(AGENT.e)+'">'+esc(AGENT.e)+'</a></div></header><div class="tr-body"><ol class="tr-list"></ol><div class="tr-mapwrap"><div class="tr-map"></div></div></div></div>';
     var q=function(s){return root.querySelector(s)},ol=q('.tr-list'),meta={title:o.title||'',client:o.client||'',company:o.company||'',logo:o.logo||''},notes=o.notes||{};
     function head(m){
       if(m)for(var k in m)meta[k]=m[k];
-      q('.tr-ttl h1').textContent=meta.title||'Available spaces';
-      var who=[meta.client,meta.company].filter(Boolean).join(', ');
-      q('.tr-ttl p').textContent=list.length+' space'+(list.length===1?'':'s')+(who?' prepared for '+who:'');
-      var lg=q('.tr-logo'),ok=/^[a-z0-9-]{1,40}$/.test(meta.logo||'');
-      lg.hidden=!ok;lg.innerHTML=ok?'<img alt="'+esc(meta.company||'Client')+' logo" src="logos/'+meta.logo+'.png">':'';
+      var c=ol.querySelector('.tr-cover');if(c)c.outerHTML=cover(list,meta);
     }
     function lazy(){
       var els=ol.querySelectorAll('.tr-ph[data-bg]');
@@ -83,19 +93,33 @@ var Tour=(function(){
         var m=new maplibregl.Marker({element:el}).setLngLat([g.s.lo,g.s.la]).addTo(map);marks.push(m);g.ids.forEach(function(id){byId[id]=el});
         if(g.s.lo<a)a=g.s.lo;if(g.s.lo>c)c=g.s.lo;if(g.s.la<b)b=g.s.la;if(g.s.la>d)d=g.s.la;
       });
-      box=order.length?[[a,b],[c,d]]:null;moved=false;frame();
+      box=order.length?[[a,b],[c,d]]:null;moved=false;frame();act=null;spy();
     }
-    function frame(){
+    function frame(dur){
       if(!map||!box)return;try{map.resize()}catch(e){}
       var el=q('.tr-map');if(el.clientWidth<40||el.clientHeight<40)return;
       if(box[0][0]===box[1][0]&&box[0][1]===box[1][1])map.jumpTo({center:box[0],zoom:15.5});
-      else map.fitBounds(box,{padding:Math.max(24,Math.min(56,Math.round(Math.min(el.clientWidth,el.clientHeight)/6))),maxZoom:16,duration:0});
+      else map.fitBounds(box,{padding:Math.max(24,Math.min(56,Math.round(Math.min(el.clientWidth,el.clientHeight)/6))),maxZoom:16,duration:dur||0});
+    }
+    /* The map follows the reader: the space being read is the pin in focus; at the cover it shows them all. */
+    var act=null,raf=0,calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+    function spy(){
+      raf=0;var cards=ol.querySelectorAll('.tr-card'),top=ol.getBoundingClientRect().top,line=top+ol.clientHeight*0.4,cur=null;
+      for(var i=0;i<cards.length;i++){if(cards[i].getBoundingClientRect().top<=line)cur=cards[i];else break}
+      var id=cur?cur.getAttribute('data-id'):null;if(id===act)return;
+      if(act&&byId[act])byId[act].classList.remove('on');
+      var old=ol.querySelector('.tr-card.cur');if(old)old.classList.remove('cur');
+      act=id;if(cur)cur.classList.add('cur');
+      if(!map||!mapReady)return;
+      if(id&&byId[id]){byId[id].classList.add('on');var s=list.filter(function(x){return x.id===id})[0];
+        if(s)map.easeTo({center:[s.lo,s.la],zoom:Math.max(15.6,Math.min(map.getZoom(),16.5)),duration:calm?0:700})}
+      else frame(calm?0:700);
     }
     function go(id){var el=ol.querySelector('.tr-card[data-id="'+id+'"]');if(!el)return;el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(function(){el.classList.remove('flash')},1400)}
     function set(l){
-      list=l;head();
-      ol.innerHTML=list.length?(list.length>1?intro(list):'')+list.map(function(s,i){return card(s,i,o.edit,notes[s.id])}).join(''):'<li class="tr-empty"><b>No spaces in this list.</b>Every space was removed. Restore one or go back to the search.</li>';
-      lazy();pins();
+      list=l;act=null;
+      ol.innerHTML=list.length?cover(list,meta)+(list.length>1?intro(list):'')+list.map(function(s,i){return card(s,i,o.edit,notes[s.id])}).join(''):'<li class="tr-empty"><b>No spaces in this list.</b>Every space was removed. Restore one or go back to the search.</li>';
+      lazy();pins();spy();
     }
     function nav(strip){var kids=strip.children,x=strip.scrollLeft,i=0;for(var k=0;k<kids.length;k++){if(kids[k].offsetLeft-strip.offsetLeft<=x+8)i=k}
       if(strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-4&&x>0){for(var k2=0;k2<kids.length;k2++){if(kids[k2].offsetLeft-strip.offsetLeft+kids[k2].offsetWidth>x+8){i=Math.max(i,k2);break}}}
@@ -125,8 +149,8 @@ var Tour=(function(){
       if(t.hasAttribute('data-cx')){var y2=ol.scrollTop;set(list);ol.scrollTop=y2;return}
       if(t.classList.contains('tr-nav')){step(t.parentNode.querySelector('.tr-strip'),+t.getAttribute('data-d'));return}
       if(t.classList.contains('tr-ph')){var c=t.closest('.tr-card'),s=list.filter(function(x){return x.id===c.getAttribute('data-id')})[0];if(s)light(s,[].indexOf.call(t.parentNode.children,t))}});
-    ol.addEventListener('scroll',function(e){if(e.target.classList&&e.target.classList.contains('tr-strip'))sync(e.target)},true);
-    var hov=function(on){return function(e){var c=e.target.closest&&e.target.closest('.tr-card');if(c&&byId[c.getAttribute('data-id')])byId[c.getAttribute('data-id')].classList.toggle('on',on)}};
+    ol.addEventListener('scroll',function(e){if(e.target===ol){if(!raf)raf=requestAnimationFrame(spy)}else if(e.target.classList&&e.target.classList.contains('tr-strip'))sync(e.target)},true);
+    var hov=function(on){return function(e){var c=e.target.closest&&e.target.closest('.tr-card');if(c&&byId[c.getAttribute('data-id')])byId[c.getAttribute('data-id')].classList.toggle('on',on||c.getAttribute('data-id')===act)}};
     ol.addEventListener('mouseover',hov(true));ol.addEventListener('mouseout',hov(false));
     document.addEventListener('keydown',key,true);
     function startMap(land,streets){
@@ -143,7 +167,7 @@ var Tour=(function(){
         map.addControl(new maplibregl.ScaleControl({unit:'imperial'}),'bottom-right');
         map.on('load',function(){baseLayers(map,{land:land,streets:streets});mapReady=true;pins()});
         map.on('dragstart',function(){moved=true});map.on('zoomstart',function(e){if(e.originalEvent)moved=true});
-        if(window.ResizeObserver){ro=new ResizeObserver(function(){if(!moved)frame();else{try{map.resize()}catch(e){}}});ro.observe(q('.tr-map'))}
+        if(window.ResizeObserver){ro=new ResizeObserver(function(){if(!moved&&!act)frame();else{try{map.resize()}catch(e){}}});ro.observe(q('.tr-map'))}
       }catch(e){map=null;q('.tr-mapwrap').innerHTML='<p class="tr-empty">The map could not be shown in this browser. The list still has every address.</p>'}
     }
     set(list);
