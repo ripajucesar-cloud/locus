@@ -204,5 +204,5 @@ var Tour=(function(){
     for(i=0;i<m[1].length;i+=3)ids.push(sid(m[1].substr(i,3)));
     return {ids:ids,title:unhex(m[2]),client:unhex(m[3]),company:'',logo:'',notes:{}};
   }
-  return {mount:mount,encode:encode,decode:decode};
+  return {mount:mount,encode:encode,decode:decode,bullets:bullets};
 })();

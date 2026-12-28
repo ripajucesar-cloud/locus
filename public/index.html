@@ -542,12 +542,60 @@ document.addEventListener('click',function(e){
   el.style.backgroundImage='url(g/'+('00'+p[0]).slice(-3)+'.jpg)';el.style.backgroundSize=(p[4]/p[2]*100).toFixed(2)+'% auto';el.style.backgroundPosition='0 '+(p[3]>1?(p[1]/(p[3]-1)*100).toFixed(3):0)+'%';
   w.querySelector('.gc').textContent=(i+1)+' / '+n;
 },true);
+/* Email this space: writes a draft into the broker's own Gmail, laid out the way César sends a listing
+   (navy Arial text, the address in bold underline, bullet points, then the photos). Nothing is sent. */
+var MAIL={id:window.LOCUS_GOOGLE_CLIENT_ID||'',tok:null,exp:0,busy:false};
+function mailToken(){
+  return new Promise(function(ok,no){
+    if(MAIL.tok&&Date.now()<MAIL.exp)return ok(MAIL.tok);
+    var go=function(){try{google.accounts.oauth2.initTokenClient({client_id:MAIL.id,scope:'https://www.googleapis.com/auth/gmail.compose',callback:function(r){if(r&&r.access_token){MAIL.tok=r.access_token;MAIL.exp=Date.now()+((+r.expires_in||3000)-120)*1000;ok(MAIL.tok)}else no(new Error('Google did not give access.'))},error_callback:function(){no(new Error('The Google window was closed.'))}}).requestAccessToken()}catch(e){no(e)}};
+    if(window.google&&google.accounts&&google.accounts.oauth2)return go();
+    var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=go;sc.onerror=function(){no(new Error('Google sign-in could not load here.'))};document.head.appendChild(sc);
+  });
+}
+function mailPhoto(p){
+  return new Promise(function(ok){
+    var im=new Image();im.onload=function(){try{var c=document.createElement('canvas');c.width=p[2];c.height=480;c.getContext('2d').drawImage(im,0,p[1]*480,p[2],480,0,0,p[2],480);ok(c.toDataURL('image/jpeg',.88).split(',')[1])}catch(e){ok(null)}};
+    im.onerror=function(){ok(null)};im.src='g/'+('00'+p[0]).slice(-3)+'.jpg';
+  });
+}
+function b64utf(s){var b=new TextEncoder().encode(s),o='';for(var i=0;i<b.length;i++)o+=String.fromCharCode(b[i]);return btoa(o)}
+function mailHTML(s,n){
+  var facts=[];if(s.sf!=null)facts.push(fmt(s.sf)+' RSF');if(s.r!=null)facts.push('asking $'+s.r+' per SF');else if(s.mo!=null)facts.push('asking $'+fmt(Math.round(s.mo))+' a month');
+  var bl=(window.Tour&&Tour.bullets?Tour.bullets(s):[]).slice(0,8),f=facts.join(', ');
+  return '<div style="font-family: Arial, sans-serif; font-size: 15px; line-height: 1.75; color: #0B5394;">'+
+    '<p>Hi ,</p><p>I wanted to send over a space I think is worth a look.</p>'+
+    '<p style="font-weight: bold; text-decoration: underline; font-size: 18px; margin: 16px 0 8px 0;">'+esc(s.a)+(s.s?', '+esc(s.s):'')+'</p>'+
+    (f?'<p>'+esc(f.charAt(0).toUpperCase()+f.slice(1))+'.</p>':'')+
+    (bl.length?'<ul>'+bl.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+
+    Array.apply(null,{length:n}).map(function(_,i){return '<p><img src="cid:locus'+i+'" alt="Photo '+(i+1)+'" style="max-width: 100%; width: 560px; height: auto; border: 0;"></p>'}).join('')+
+    '<p>Let me know if you would like to see it and I will set up a tour.</p><p>Best,<br>Cesar</p></div>';
+}
+function mailSpace(s){
+  if(MAIL.busy)return;
+  if(!MAIL.id){say('Email drafts need the one-time Google connection. It is not set up yet.');return}
+  MAIL.busy=true;say('Writing the draft in your Gmail…');
+  var tok;
+  mailToken().then(function(t){tok=t;return Promise.all(s.g.slice(0,5).map(mailPhoto))}).then(function(pics){
+    pics=pics.filter(Boolean);
+    var B='locus'+Date.now(),wrap=function(x){return x.replace(/(.{76})/g,'$1\r\n')};
+    var m='MIME-Version: 1.0\r\nSubject: =?UTF-8?B?'+b64utf(s.a+(s.s?', '+s.s:''))+'?=\r\nContent-Type: multipart/related; boundary="'+B+'"\r\n\r\n--'+B+'\r\nContent-Type: text/html; charset="UTF-8"\r\nContent-Transfer-Encoding: base64\r\n\r\n'+wrap(b64utf(mailHTML(s,pics.length)))+'\r\n';
+    pics.forEach(function(p,i){m+='--'+B+'\r\nContent-Type: image/jpeg; name="photo-'+(i+1)+'.jpg"\r\nContent-Transfer-Encoding: base64\r\nContent-ID: <locus'+i+'>\r\nContent-Disposition: inline; filename="photo-'+(i+1)+'.jpg"\r\n\r\n'+wrap(p)+'\r\n'});
+    m+='--'+B+'--';
+    return fetch('https://gmail.googleapis.com/gmail/v1/users/me/drafts',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({message:{raw:btoa(m).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}})});
+  }).then(function(r){if(!r.ok){if(r.status===401)MAIL.tok=null;throw new Error('Gmail answered '+r.status+'.')}return r.json()}).then(function(d){
+    MAIL.busy=false;say('Draft saved in Gmail.');
+    var id=d&&d.message&&d.message.id;window.open('https://mail.google.com/mail/#drafts'+(id?'?compose='+id:''),'_blank','noopener');
+  }).catch(function(e){MAIL.busy=false;say('The draft was not created. '+(e&&e.message||''))});
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-mail]');if(!b)return;e.stopPropagation();e.preventDefault();var s=BY[b.getAttribute('data-mail')];if(s)mailSpace(s)},true);
 function priceTxt(s){var p=[];if(s.r!=null)p.push('$'+s.r+'<small>/SF/yr</small>');if(s.mo!=null)p.push((s.r!=null?'<small>':'')+'$'+fmt(Math.round(s.mo))+(s.r!=null?'/mo</small>':'<small>/mo</small>'));return p.join(' <small>·</small> ')||'<small>Ask not known yet</small>'}
 function line(s){var p=[];if(s.sf!=null)p.push(fmt(s.sf)+' SF');if(s.r!=null)p.push('$'+s.r+'/SF');if(s.mo!=null)p.push('$'+fmt(Math.round(s.mo))+'/mo');return p.join(', ')||'No size or ask yet'}
 function stTag(s){return '<span class="tag '+(s.st==='Available'?'A':s.st==='Unconfirmed'?'U':'N')+'">'+esc(s.st)+'</span>'}
 function card(s){
   var on=!!selected[s.id],links=['<a href="https://www.google.com/maps/search/?api=1&query='+s.la+','+s.lo+'" target="_blank" rel="noopener">Google Maps</a>'];
   if(s.ph)links.push('<a href="'+esc(s.ph)+'" target="_blank" rel="noopener">'+(s.np>1?s.np+' photos':'Photo')+'</a>');
+  if(hasPic(s)&&!STANDALONE)links.push('<a href="#" data-mail="'+esc(s.id)+'">Email this space</a>');
   if(s.em)links.push('<a href="'+esc(s.em)+'" target="_blank" rel="noopener">Email thread</a>');
   return '<div class="card" data-card="'+esc(s.id)+'" data-b="'+esc(s._b)+'" tabindex="0">'+pic(s)+
     '<div class="price">'+priceTxt(s)+'</div><button class="save'+(on?' on':'')+'" type="button" data-tog="'+esc(s.id)+'">'+(on?'Saved':'Save')+'</button>'+
@@ -578,7 +626,7 @@ function render(){
 function popupHTML(k){
   var l=perB[k]||[],s0=l[0];if(!s0)return '';var ph=l.filter(hasPic)[0];
   return '<div class="pop">'+(ph?pic(ph,'pop'):'')+'<div class="hd"><h3>'+esc(s0.a)+'</h3><div class="sub">'+esc(s0.ar||s0.bo||'')+', '+l.length+' space'+(l.length>1?'s':'')+'</div></div>'+
-    l.map(function(s){return '<div class="sp1"><span><b>'+esc(s.s||'Floor not given')+'</b><small>'+esc(line(s))+', '+esc(s.st)+(s.dk?', sent in VTS':'')+'</small></span><button class="save'+(selected[s.id]?' on':'')+'" type="button" data-tog="'+esc(s.id)+'">'+(selected[s.id]?'Saved':'Save')+'</button></div>'}).join('')+'</div>';
+    l.map(function(s){return '<div class="sp1"><span><b>'+esc(s.s||'Floor not given')+'</b><small>'+esc(line(s))+', '+esc(s.st)+(s.dk?', sent in VTS':'')+'</small></span><span class="sp1b">'+(hasPic(s)&&!STANDALONE?'<button class="save" type="button" data-mail="'+esc(s.id)+'">Email</button>':'')+'<button class="save'+(selected[s.id]?' on':'')+'" type="button" data-tog="'+esc(s.id)+'">'+(selected[s.id]?'Saved':'Save')+'</button></span></div>'}).join('')+'</div>';
 }
 function closePop(){if(pop){var p=pop;pop=null;popKey=null;p.remove()}}
 function openPop(k){var l=perB[k];if(!l)return;closePop();closeTip();popKey=k;pop=new GL.Popup({maxWidth:'330px',offset:14}).setLngLat([l[0].lo,l[0].la]).setHTML(popupHTML(k)).addTo(map);pop.on('close',function(){if(pop&&popKey===k){pop=null;popKey=null}})}
@@ -788,6 +836,7 @@ if(window.LOCUS_GATE)window.LOCUS_GATE(function(){start(null)});else if(window.c
 #bar>.pillwrap>.pill,#bar>.btn{background:transparent;border-color:#ffffff47;color:var(--color-on-accent)}
 #bar>.pillwrap>.pill:hover,#bar>.btn:hover{background:#ffffff1a}
 #bar>.pillwrap>.pill.act{background:var(--color-on-accent);color:var(--color-text-primary);border-color:var(--color-on-accent)}
+.sp1b{display:flex;gap:6px;flex:none}
 .galw{position:relative}
 .card .galw{grid-column:1/-1;margin:-11px -12px 8px}
 .card .galw .spr{width:100%;margin:0}
