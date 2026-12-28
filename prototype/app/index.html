@@ -720,6 +720,7 @@ function fitAll(){if(!filtered.length)return;var a=1e9,b=1e9,c=-1e9,d=-1e9;filte
 /* ---------- start ---------- */
 function ui(saved){
   ready=true;
+  var padMap=function(){try{map.setPadding({top:0,bottom:0,left:0,right:window.innerWidth>900?446:0})}catch(e){}};padMap();window.addEventListener('resize',padMap);
   map.addControl(new GL.NavigationControl({visualizePitch:engine!=='local'}),'bottom-right');
   try{map.addControl(new GL.ScaleControl({unit:'imperial',maxWidth:140}),'bottom-right')}catch(e){}
   if(engine==='local'){var lz=function(n,set){(D&&D[n]?Promise.resolve(D[n]):fetch(n+'.json').then(function(r){return r.json()})).then(function(j){set(j);addBase()}).catch(function(){})};lz('land',function(j){LAND=j;lz('streets',function(s){STREETS=s})})}
@@ -845,6 +846,21 @@ if(window.claude&&claude.hot&&claude.hot.ready)claude.hot.ready(function(d){star
 .gc{position:absolute;right:var(--spacing-2);bottom:var(--spacing-2);background:var(--color-scrim);color:var(--color-on-scrim);font-size:var(--font-size-xs);font-variant-numeric:tabular-nums;padding:2px var(--spacing-2);border-radius:var(--radius-inner)}
 .pop .gc{bottom:var(--spacing-2)}
 #brand svg{width:24px;height:24px}
+/* The map runs edge to edge and the results float over it as one soft panel (after map apps such as Ultramock, Flighty and Tripsy) */
+@media (min-width:901px){
+  #mapWrap{grid-column:1/-1;grid-row:2;position:relative;min-height:0}
+  #side{grid-column:2;grid-row:2;z-index:5;margin:var(--spacing-3);border:0;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px #0c1f3a3d,0 2px 6px #0c1f3a1f;background:var(--color-background-surface)}
+  .maplibregl-ctrl-bottom-right,.mapboxgl-ctrl-bottom-right{right:446px}
+}
+#sHead{border-bottom:0;padding:var(--spacing-4) var(--spacing-4) var(--spacing-2)}
+#list{padding:0 var(--spacing-3) var(--spacing-4)}
+.card{position:relative;overflow:hidden;border-color:var(--color-border)!important;box-shadow:0 1px 2px #0c1f3a0f;transition:box-shadow var(--dur-short),transform var(--dur-short),border-color var(--dur-short)}
+.card:hover{box-shadow:0 10px 26px #0c1f3a24;transform:translateY(-1px);border-color:var(--color-border-emphasized)!important}
+.card:has(.spr) .save{position:absolute;top:10px;right:10px;z-index:2;background:var(--color-background-surface);border-color:transparent;box-shadow:var(--shadow-raised)}
+.card .price{font-size:1.25rem}
+.card .links a{color:var(--color-text-secondary)}
+.card .links a:hover{color:var(--color-text-primary)}
+#mtools.glass,#legend{border-radius:14px;box-shadow:0 8px 24px #0c1f3a26;border:0}
 #askOut{color:#b9c6d8}
 #askOut b{color:var(--color-on-accent)}
 .card h3,.card .addr,#tvTitle{font-family:var(--font-family-body)}
