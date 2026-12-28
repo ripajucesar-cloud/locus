@@ -93,6 +93,14 @@ GATE = r'''<style>
   function init(){
     if(!window.supabase){lead('The sign-in service could not be reached.');say('Check your connection and reload the page.');return}
     sb=window.supabase.createClient('__URL__','__KEY__');
+    var me=function(){return sb.auth.getSession().then(function(r){var u=r.data&&r.data.session&&r.data.session.user;if(!u)throw new Error('You are signed out.');return u.email})};
+    var chk=function(r){if(r.error)throw new Error(r.error.message);return r};
+    window.LOCUS_SHARE=function(code,p){return me().then(function(email){
+      return sb.from('presentations').insert({slug:code,title:p.title,client_name:p.client||null,client_company:p.company||null,logo_path:p.logo||null,created_by:email}).then(chk)
+        .then(function(){return sb.from('presentation_spaces').insert(p.spaces.map(function(s,i){return {slug:code,position:i+1,space_id:s.id,bullets:s.n}})).then(chk)})})};
+    window.LOCUS_UPLOAD_LOGO=function(f){var ext=({'image/png':'png','image/jpeg':'jpg','image/webp':'webp'})[f.type];if(!ext)return Promise.reject(new Error('Use a PNG, JPEG or WebP file.'));
+      var a=new Uint8Array(12),n='';crypto.getRandomValues(a);for(var i=0;i<a.length;i++)n+=(a[i]%36).toString(36);var path=n+'.'+ext;
+      return sb.storage.from('logos').upload(path,f,{contentType:f.type,cacheControl:'31536000'}).then(chk).then(function(){return '__URL__/storage/v1/object/public/logos/'+path})};
     sb.auth.getSession().then(function(r){if(r.data&&r.data.session)enter();else{lead('Sign in to see the inventory.');form(true)}});
     sb.auth.onAuthStateChange(function(ev,session){if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))enter()});
     $('gateShow').addEventListener('change',function(){$('gatePass').type=this.checked?'text':'password'});
@@ -129,6 +137,8 @@ h = h.replace('<body>', '<body>\n<script>window.LOCUS_OPEN_MAP=1;window.LOCUS_GO
 open(f'{OUT}/index.html', 'w').write(h)
 for f in ('tokens.css', 'tour.css', 'tour.js', 'glyphs.js', 'logos.json', 'logo.svg', 'font.css', 'OFL.txt'):
     shutil.copy(f'{SRC}/{f}', f'{OUT}/{f}')
+os.makedirs(f'{OUT}/p', exist_ok=True)   # the client page: /p/<code> shows one saved presentation and nothing else
+open(f'{OUT}/p/index.html', 'w').write(open('prototype/presentation/p.html').read().replace('__URL__', SUPABASE_URL).replace('__KEY__', SUPABASE_KEY))
 for f in ('hoods.json', 'land.json', 'streets.json'):   # public map geometry only; the inventory never goes in public/
     shutil.copy(f'data/{f}', f'{OUT}/{f}')
 print('built', OUT, len(h))

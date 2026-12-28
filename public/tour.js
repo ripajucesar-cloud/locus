@@ -32,6 +32,8 @@ var Tour=(function(){
   function tok(n,d){try{return getComputedStyle(document.querySelector('.tr')||document.documentElement).getPropertyValue(n).trim()||d}catch(e){return d}}
   /* Overview at the top of the list: one sentence on the range, then a row per space that jumps to it. */
   function range(list,k){var v=list.map(function(s){return s[k]}).filter(function(x){return x!=null});if(!v.length)return null;return [Math.min.apply(null,v),Math.max.apply(null,v)]}
+  /* a client logo is either a file shipped with the page (logos/<slug>.png) or one a broker uploaded to Locus storage */
+  function logoSrc(l){l=l||'';if(/^[a-z0-9-]{1,40}$/.test(l))return 'logos/'+l+'.png';return /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/logos\/[\w.\-\/]+$/.test(l)?l:''}
   function initials(x){return String(x||'').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w.charAt(0).toUpperCase()}).join('')}
   var PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 1.5a8 8 0 0 0-8 8c0 5.6 8 13 8 13s8-7.4 8-13a8 8 0 0 0-8-8zM9 13.6V9.4a3 3 0 0 1 6 0v4.2z"/></svg>';
   /* The opening: who sent it, who it is for, what it is, the range at a glance, then one photo per space to jump to. */
@@ -39,12 +41,13 @@ var Tour=(function(){
     var sf=range(list,'sf'),r=range(list,'r'),facts=[['Spaces',String(list.length)]];
     if(sf)facts.push(['Size',sf[0]===sf[1]?fmt(sf[0])+' SF':fmt(sf[0])+' to '+fmt(sf[1])+' SF']);
     if(r)facts.push(['Asking rent',(r[0]===r[1]?'$'+r[0]:'$'+r[0]+' to $'+r[1])+' per SF']);
-    var who=m.client||m.company,ok=/^[a-z0-9-]{1,40}$/.test(m.logo||''),pics=list.filter(function(s){return s.g&&s.g.length});
-    return '<div class="tr-pb">'+
+    var who=m.client||m.company,lg=logoSrc(m.logo),ok=!!lg,pics=list.filter(function(s){return s.g&&s.g.length});
+    return '<div class="tr-pb'+(ok?' has-logo':'')+'">'+
       '<p class="tr-pb-spine">'+esc(AGENT.n)+', '+esc(AGENT.c)+'</p>'+
       '<h1>'+esc(m.title||'Available spaces')+'</h1>'+
+      (ok?'<div class="tr-pb-logo"><img alt="'+esc(m.company||m.client||'Client')+' logo" src="'+esc(lg)+'"></div>':'')+
       '<div class="tr-pb-work">'+
-      (who?'<div class="tr-cv-who">'+(ok?'<img class="tr-cv-logo" alt="'+esc(m.company||m.client)+'" src="logos/'+m.logo+'.png">':'<span class="tr-cv-mono" aria-hidden="true">'+esc(initials(m.company||m.client))+'</span>')+'<div><span>Prepared for</span><b>'+esc(who)+'</b>'+(m.client&&m.company?'<span>'+esc(m.company)+'</span>':'')+'</div></div>':'')+
+      (who?'<div class="tr-cv-who">'+(ok?'':'<span class="tr-cv-mono" aria-hidden="true">'+esc(initials(m.company||m.client))+'</span>')+'<div><span>Prepared for</span><b>'+esc(who)+'</b>'+(m.client&&m.company?'<span>'+esc(m.company)+'</span>':'')+'</div></div>':'')+
       '<dl class="tr-cv-facts">'+facts.map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join('')+'</dl></div>'+
       (list.length?'<div class="tr-pb-act"><button type="button" class="tr-pb-btn" data-go="'+esc(list[0].id)+'">See the spaces</button></div>':'')+
       '<div class="tr-bar"><div class="tr-brand">'+PIN+'Locus</div><div class="tr-agent"><a href="tel:'+AGENT.p.replace(/\D/g,'')+'">'+esc(AGENT.p)+'</a><a href="mailto:'+esc(AGENT.e)+'">'+esc(AGENT.e)+'</a></div></div></div>'+

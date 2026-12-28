@@ -233,6 +233,7 @@ a{color:var(--color-text-primary)}
     <label>Title<input type="text" id="tvTitle"></label>
     <label>Prepared for<input type="text" id="tvFor" placeholder="Contact name"></label>
     <label>Company<input type="text" id="tvCo" placeholder="Company name"></label>
+    <label id="tvLogoUp" hidden>Client logo<input type="file" id="tvLogoFile" accept="image/png,image/jpeg,image/webp"></label>
     <label id="tvLogoWrap" hidden>Logo<select id="tvLogo"><option value="">No logo</option></select></label>
     <button class="btn" id="tvRestore" type="button" hidden>Restore removed</button>
     <button class="btn on" id="tvCopy" type="button">Copy share link</button>
@@ -668,13 +669,31 @@ function openTour(fromSaved){
   $('tvTitle').value=summary()||'Available spaces';$('tvLink').hidden=true;
   $('tourOv').hidden=false;
   if(tour)tour.destroy();
-  tour=Tour.mount($('tourBody'),{list:tourList(),title:$('tvTitle').value,client:$('tvFor').value.trim(),company:$('tvCo').value.trim(),logo:$('tvLogo').value,notes:tourNotes,edit:true,land:LAND,streets:STREETS,onNotes:function(id,v){tourNotes[id]=v;$('tvLink').hidden=true;tourInfo('Bullet points saved for this presentation. Copy the link again to include them.')},onRemove:function(id){tourOut[id]=1;tour.set(tourList());$('tvLink').hidden=true;tourInfo()}});
+  tour=Tour.mount($('tourBody'),{list:tourList(),title:$('tvTitle').value,client:$('tvFor').value.trim(),company:$('tvCo').value.trim(),logo:tourLogo(),notes:tourNotes,edit:true,land:LAND,streets:STREETS,onNotes:function(id,v){tourNotes[id]=v;$('tvLink').hidden=true;tourInfo('Bullet points saved for this presentation. Copy the link again to include them.')},onRemove:function(id){tourOut[id]=1;tour.set(tourList());$('tvLink').hidden=true;tourInfo()}});
   tourInfo(total>30?'Showing the 30 best matches of '+total+' (spaces with photos first). Remove the ones you do not want, then copy the link.':'');
 }
 function closeTour(){$('tourOv').hidden=true;if(tour){tour.destroy();tour=null}}
+var LOGO_URL='';
+function tourLogo(){return LOGO_URL||$('tvLogo').value}
+function tourCode(){var a=new Uint8Array(20),s='',A='abcdefghijkmnpqrstuvwxyz23456789';crypto.getRandomValues(a);for(var i=0;i<a.length;i++)s+=A[a[i]%A.length];return s}
+/* On locus-brokerage.com the link is ours: the presentation is saved under an unguessable code and opens at /p/<code>.
+   The address is copied first, inside the click, then the save runs. */
+function shareTour(l){
+  var code=tourCode(),url=location.origin+'/p/'+code,copied=false;
+  $('tvLink').value=url;$('tvLink').hidden=false;
+  try{navigator.clipboard.writeText(url).then(function(){copied=true},function(){})}catch(e){}
+  tourInfo('Saving the presentation…');$('tvCopy').disabled=true;
+  window.LOCUS_SHARE(code,{title:$('tvTitle').value.trim()||'Available spaces',client:$('tvFor').value.trim(),company:$('tvCo').value.trim(),logo:tourLogo(),
+    spaces:l.map(function(s,i){return {id:s.id,n:tourNotes[s.id]!=null?tourNotes[s.id]:null}})}).then(function(){
+    $('tvCopy').disabled=false;
+    if(copied)tourInfo('Link copied. Paste it into your email. Anyone with the link sees this presentation of '+l.length+' spaces, and nothing else.');
+    else{$('tvLink').focus();$('tvLink').select();tourInfo('Saved. Copy the link from the box (it is selected).')}
+  },function(e){$('tvCopy').disabled=false;$('tvLink').hidden=true;tourInfo('The presentation could not be saved, so the link will not work. '+(e&&e.message||'')+' Try again.')});
+}
 function copyTour(){
   var l=tourList();if(!l.length){tourInfo('Nothing left to share. Restore a space first.');return}
-  var url=TOUR_URL+'#'+Tour.encode(l.map(function(s){return s.id}),{title:$('tvTitle').value,client:$('tvFor').value.trim(),company:$('tvCo').value.trim(),logo:$('tvLogo').value,notes:tourNotes});
+  if(window.LOCUS_SHARE){shareTour(l);return}
+  var url=TOUR_URL+'#'+Tour.encode(l.map(function(s){return s.id}),{title:$('tvTitle').value,client:$('tvFor').value.trim(),company:$('tvCo').value.trim(),logo:tourLogo(),notes:tourNotes});
   var long=url.length>1500?' This link is long ('+url.length+' characters) because of the bullet points; open it once yourself before sending.':'';
   $('tvLink').value=url;$('tvLink').hidden=false;
   var done=function(){tourInfo('Link copied. Paste it into your email. It opens the presentation with these '+l.length+' spaces.'+long)},fail=function(){$('tvLink').focus();$('tvLink').select();tourInfo('Copy the link from the box (it is selected).')};
@@ -731,7 +750,10 @@ function ui(saved){
   $('askForm').addEventListener('submit',function(e){e.preventDefault();runAsk()});
   $('mlBtn').addEventListener('click',function(){openTour(true)});$('tvBack').addEventListener('click',closeTour);$('tvCopy').addEventListener('click',copyTour);
   $('tvRestore').addEventListener('click',function(){tourOut={};tour.set(tourList());$('tvLink').hidden=true;tourInfo()});
-  var hd=function(){if(tour)tour.head({title:$('tvTitle').value,client:$('tvFor').value.trim(),company:$('tvCo').value.trim(),logo:$('tvLogo').value});$('tvLink').hidden=true};['tvTitle','tvFor','tvCo'].forEach(function(i){$(i).addEventListener('input',hd)});$('tvLogo').addEventListener('change',hd);
+  var hd=function(){if(tour)tour.head({title:$('tvTitle').value,client:$('tvFor').value.trim(),company:$('tvCo').value.trim(),logo:tourLogo()});$('tvLink').hidden=true};['tvTitle','tvFor','tvCo'].forEach(function(i){$(i).addEventListener('input',hd)});$('tvLogo').addEventListener('change',hd);
+  if(window.LOCUS_UPLOAD_LOGO){$('tvLogoUp').hidden=false;$('tvLogoFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;
+    if(f.size>2097152){tourInfo('That logo is over 2 MB. Use a smaller PNG or JPEG.');this.value='';return}
+    tourInfo('Uploading the logo…');window.LOCUS_UPLOAD_LOGO(f).then(function(u){LOGO_URL=u;hd();tourInfo('Logo added to the cover.')},function(e){tourInfo('The logo could not be uploaded. '+(e&&e.message||''))})})}
   fetch('logos.json').then(function(r){return r.json()}).then(function(L){if(!L.length)return;$('tvLogoWrap').hidden=false;L.forEach(function(x){var o=document.createElement('option');o.value=x.slug;o.textContent=x.name;$('tvLogo').appendChild(o)})}).catch(function(){});
   $('resetBtn').addEventListener('click',function(){areas=[];syncAreas();$('areaQ').value='';$('askOut').textContent='';setF(DEF);apply()});
   $('clearBtn').addEventListener('click',function(){selected={};apply()});

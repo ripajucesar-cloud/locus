@@ -16,6 +16,12 @@
 .tr-pb>*{margin:0;min-width:0}
 .tr-pb-spine{grid-area:spine;writing-mode:vertical-rl;transform:rotate(180deg);justify-self:start;align-self:stretch;text-align:end;font-size:clamp(1rem,1.5vw,1.5rem);color:var(--on-ink-soft);white-space:nowrap}
 .tr-hero h1{grid-area:title;align-self:end;font-family:var(--font-display);font-weight:490;font-stretch:75%;letter-spacing:-0.01em;word-spacing:.025em;font-size:clamp(2.75rem,8.4vw,8.5rem);line-height:.98;text-wrap:balance;overflow-wrap:break-word}
+.tr-pb.has-logo{grid-template-areas:"spine title logo" "spine work act" "spine bar bar"}
+.tr-pb.has-logo h1{grid-area:title}
+.tr-pb-logo{grid-area:logo;align-self:end;justify-self:end;background:var(--on-ink);border-radius:var(--radius-container);padding:clamp(14px,2vw,28px);max-width:min(340px,100%)}
+.tr-pb-logo img{display:block;max-width:100%;max-height:clamp(90px,16vh,190px)}
+@media (max-width:760px){.tr-pb.has-logo{grid-template-areas:"spine" "logo" "title" "work" "act" "bar"}.tr-pb-logo{justify-self:start}}
+.tr-editing .tr-pb-logo img{max-height:64px}
 .tr-pb-work{grid-area:work;display:flex;flex-wrap:wrap;align-items:center;gap:var(--spacing-5) clamp(28px,5vw,72px)}
 .tr-cv-who{display:flex;align-items:center;gap:var(--spacing-4)}
 .tr-cv-logo{display:block;max-height:64px;max-width:176px;background:var(--on-ink);border-radius:var(--radius-element);padding:var(--spacing-2)}
