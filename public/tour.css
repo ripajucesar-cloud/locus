@@ -97,6 +97,19 @@
 .tr-stats div{min-width:0}
 .tr-stats dt{font-size:var(--font-size-sm);color:var(--color-text-secondary)}
 .tr-stats dd{margin:2px 0 0;font-size:var(--font-size-xl);font-weight:var(--font-weight-semibold);font-variant-numeric:tabular-nums}
+/* each space reads like a listing sheet: a table of details with the figures in bold, and the highlights beside it */
+.tr-cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--spacing-6) clamp(24px,4vw,56px);margin-top:var(--spacing-6);align-items:start}
+.tr-cols.one{grid-template-columns:minmax(0,1fr);max-width:520px}
+.tr-cols h3{margin:0 0 var(--spacing-2);font-size:var(--font-size-base);font-weight:var(--font-weight-semibold);color:var(--color-text-secondary)}
+.tr-spec dl{margin:0;border-top:2px solid var(--ink)}
+.tr-spec dl div{display:flex;justify-content:space-between;align-items:baseline;gap:var(--spacing-4);padding:var(--spacing-3) 0;border-bottom:1px solid var(--color-border-emphasized)}
+.tr-spec dt{color:var(--color-text-secondary)}
+.tr-spec dd{margin:0;font-weight:var(--font-weight-bold);font-size:var(--font-size-lg);text-align:right;font-variant-numeric:tabular-nums}
+.tr-high .tr-notes{margin:0;padding:var(--spacing-3) 0 0 1.15em;border-top:2px solid var(--ink);color:var(--color-text-primary);font-size:var(--font-size-md);font-weight:var(--font-weight-medium);line-height:1.45}
+.tr-high .tr-notes li{margin:0 0 var(--spacing-3);padding-left:var(--spacing-1)}
+.tr-high .tr-notes li::marker{color:var(--color-text-info)}
+.tr-high .tr-more .tr-notes{border-top:0;padding-top:var(--spacing-2)}
+@media (max-width:1100px){.tr-cols{grid-template-columns:minmax(0,1fr)}}
 .tr-notes{margin:var(--spacing-4) 0 0;padding-left:var(--spacing-5);color:var(--color-text-secondary);font-size:var(--font-size-base)}
 .tr-notes li{margin:2px 0}
 .tr-edit{margin-top:var(--spacing-3);display:flex;gap:var(--spacing-2);flex-wrap:wrap;align-items:flex-end}

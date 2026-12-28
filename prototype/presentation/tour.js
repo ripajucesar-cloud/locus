@@ -24,8 +24,8 @@ var Tour=(function(){
     return '<li class="tr-card" data-id="'+esc(s.id)+'">'+
       '<div class="tr-top"><span class="tr-num">'+(i+1)+'</span><div><h2>'+esc(s.a)+'</h2><p class="tr-sub">'+esc([s.s,s.ar||s.bo].filter(Boolean).join(', '))+'</p></div>'+(edit?'<button type="button" class="tr-rm" data-rm="'+esc(s.id)+'">Remove</button>':'')+'</div>'+
       (g.length?'<div class="tr-gal"><div class="tr-strip" tabindex="0" aria-label="Photos of '+esc(s.a)+'">'+g.map(function(p,k){return cell(p,STRIP,false,'Photo '+(k+1)+' of '+g.length)}).join('')+'</div>'+(g.length>1?'<button type="button" class="tr-nav" data-d="-1" aria-label="Previous photo" disabled>‹</button><button type="button" class="tr-nav" data-d="1" aria-label="Next photo">›</button><span class="tr-cnt">1 / '+g.length+'</span>':'')+'</div>':'<div class="tr-noph">No photos on file for this space yet.</div>')+
-      '<dl class="tr-stats">'+st.map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join('')+'</dl>'+
-      (notes.length?'<ul class="tr-notes">'+notes.slice(0,edit?99:5).map(li).join('')+'</ul>'+(!edit&&notes.length>5?'<details class="tr-more"><summary>More details</summary><ul class="tr-notes">'+notes.slice(5).map(li).join('')+'</ul></details>':''):'')+
+      '<div class="tr-cols'+(notes.length?'':' one')+'"><section class="tr-spec"><h3>Details</h3><dl>'+st.map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join('')+'</dl></section>'+
+      (notes.length?'<section class="tr-high"><h3>Highlights</h3><ul class="tr-notes">'+notes.slice(0,edit?99:6).map(li).join('')+'</ul>'+(!edit&&notes.length>6?'<details class="tr-more"><summary>More highlights</summary><ul class="tr-notes">'+notes.slice(6).map(li).join('')+'</ul></details>':'')+'</section>':'')+'</div>'+
       (edit?'<div class="tr-edit"><button type="button" class="tr-rm" data-ed="'+esc(s.id)+'">'+(notes.length?'Edit bullet points':'Add bullet points')+'</button></div>':'')+
       '<a class="tr-maps" href="https://www.google.com/maps/search/?api=1&query='+s.la+','+s.lo+'" target="_blank" rel="noopener">Open in Google Maps</a></li>';
   }
