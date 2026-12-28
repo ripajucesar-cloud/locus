@@ -40,11 +40,14 @@ var Tour=(function(){
     if(sf)facts.push(['Size',sf[0]===sf[1]?fmt(sf[0])+' SF':fmt(sf[0])+' to '+fmt(sf[1])+' SF']);
     if(r)facts.push(['Asking rent',(r[0]===r[1]?'$'+r[0]:'$'+r[0]+' to $'+r[1])+' per SF']);
     var who=m.client||m.company,ok=/^[a-z0-9-]{1,40}$/.test(m.logo||''),pics=list.filter(function(s){return s.g&&s.g.length});
-    return '<div class="tr-bar"><div class="tr-brand">'+PIN+'Locus</div><div class="tr-agent"><b>'+esc(AGENT.n)+'</b><span>'+esc(AGENT.c)+'</span><a href="tel:'+AGENT.p.replace(/\D/g,'')+'">'+esc(AGENT.p)+'</a><a href="mailto:'+esc(AGENT.e)+'">'+esc(AGENT.e)+'</a></div></div>'+
-      '<div class="tr-hero-in">'+
-      (who?'<div class="tr-cv-who">'+(ok?'<img class="tr-cv-logo" alt="'+esc(m.company||m.client)+'" src="logos/'+m.logo+'.png">':'<span class="tr-cv-mono" aria-hidden="true">'+esc(initials(m.company||m.client))+'</span>')+'<div><span>Prepared for</span><b>'+esc(who)+'</b>'+(m.client&&m.company?'<span>'+esc(m.company)+'</span>':'')+'</div></div>':'')+
+    return '<div class="tr-pb">'+
+      '<p class="tr-pb-spine">'+esc(AGENT.n)+', '+esc(AGENT.c)+'</p>'+
       '<h1>'+esc(m.title||'Available spaces')+'</h1>'+
+      '<div class="tr-pb-work">'+
+      (who?'<div class="tr-cv-who">'+(ok?'<img class="tr-cv-logo" alt="'+esc(m.company||m.client)+'" src="logos/'+m.logo+'.png">':'<span class="tr-cv-mono" aria-hidden="true">'+esc(initials(m.company||m.client))+'</span>')+'<div><span>Prepared for</span><b>'+esc(who)+'</b>'+(m.client&&m.company?'<span>'+esc(m.company)+'</span>':'')+'</div></div>':'')+
       '<dl class="tr-cv-facts">'+facts.map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join('')+'</dl></div>'+
+      (list.length?'<div class="tr-pb-act"><button type="button" class="tr-pb-btn" data-go="'+esc(list[0].id)+'">See the spaces</button></div>':'')+
+      '<div class="tr-bar"><div class="tr-brand">'+PIN+'Locus</div><div class="tr-agent"><a href="tel:'+AGENT.p.replace(/\D/g,'')+'">'+esc(AGENT.p)+'</a><a href="mailto:'+esc(AGENT.e)+'">'+esc(AGENT.e)+'</a></div></div></div>'+
       (pics.length>1?'<div class="tr-film">'+list.map(function(s,i){return s.g&&s.g.length?'<button type="button" data-go="'+esc(s.id)+'">'+cell(s.g[0],FILM,true,'')+'<span><b>'+(i+1)+'</b>'+esc(s.a)+'</span></button>':''}).join('')+'</div>':'');
   }
   function closing(){return '<li class="tr-end"><h2>Like any of these?</h2><p>Send me the numbers and I will set up the tours.</p><div><a href="mailto:'+esc(AGENT.e)+'">Email '+esc(AGENT.n.split(' ')[0])+'</a><a href="tel:'+AGENT.p.replace(/\D/g,'')+'">Call '+esc(AGENT.p)+'</a></div></li>'}
@@ -154,7 +157,7 @@ var Tour=(function(){
       if(t.classList.contains('tr-ph')){var c=t.closest('.tr-card'),s=list.filter(function(x){return x.id===c.getAttribute('data-id')})[0];if(s)light(s,[].indexOf.call(t.parentNode.children,t))}});
     sc.addEventListener('scroll',function(e){if(e.target===sc){if(!raf)raf=requestAnimationFrame(spy)}else if(e.target.classList&&e.target.classList.contains('tr-strip'))sync(e.target)},true);
     var hov=function(on){return function(e){var c=e.target.closest&&e.target.closest('.tr-card');if(c&&byId[c.getAttribute('data-id')])byId[c.getAttribute('data-id')].classList.toggle('on',on||c.getAttribute('data-id')===act)}};
-    ol.addEventListener('mouseover',hov(true));ol.addEventListener('mouseout',hov(false));
+
     q('.tr-hero').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-go]');if(b)go(b.getAttribute('data-go'))});
     var fit=function(){sc.style.setProperty('--tr-h',sc.clientHeight+'px')};fit();
     if(window.ResizeObserver){var ro2=new ResizeObserver(fit);ro2.observe(sc)}

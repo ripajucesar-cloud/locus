@@ -6,15 +6,14 @@
 <title>Locus</title>
 <meta name="robots" content="noindex">
 <meta name="claude:search" content="Locus AI space map: a to-scale street map of commercial spaces in New York City and North Jersey, laid out like a listings site. Filter by area, size, price and type from buttons across the top, see matching spaces as pins on the map and as cards in a list that follows the map, draw a search area, and save spaces to a list you can copy. A broker inventory search, similar to LoopNet or Zillow.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<link rel="stylesheet" href="font.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <!--EXTRA-HEAD-->
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="stylesheet" href="tokens.css">
 <style>
 /* Layout idea: listings-site pattern. Filter pills across the top, map on the left, results list on the right that follows the map. One light theme: the Astryx Neutral tokens in tokens.css (Figtree, true-neutral grays, a near-black accent). Hallmark floor rules apply: no tracked capitals, no dot-joined strings, colours through tokens. */
-:root{--water:var(--map-water);--land:var(--map-land);--land-nj:var(--map-land-far);--edge:var(--color-border-emphasized);--panel:var(--color-background-surface);--solid:var(--color-background-surface);--line:var(--color-border-emphasized);--ink:var(--color-text-primary);--mute:var(--color-text-secondary);--brass:var(--color-accent);--ok:var(--color-success);--warn:var(--color-text-warning);--off:var(--color-neutral);--sel:var(--color-text-info);--display:var(--font-family-heading);--body:var(--font-family-body)}
+:root{--water:var(--map-water);--land:var(--map-land);--land-nj:var(--map-land-far);--edge:var(--color-border-emphasized);--panel:var(--color-background-surface);--solid:var(--color-background-surface);--line:var(--color-border-emphasized);--ink:var(--color-text-primary);--mute:var(--color-text-secondary);--brass:var(--color-accent);--ok:var(--color-success);--warn:var(--color-text-warning);--off:var(--color-neutral);--sel:var(--color-text-info);--display:var(--font-family-body);--body:var(--font-family-body)}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{font:14px/1.45 var(--body);color:var(--ink);background:var(--water);overflow:hidden}
 button,input,select{font:inherit;color:inherit}
@@ -780,7 +779,8 @@ if(window.LOCUS_GATE)window.LOCUS_GATE(function(){start(null)});else if(window.c
 <style>
 /* navy top bar: the search is the first thing on the page */
 #bar{background:var(--color-background-inverted);border-bottom:0;box-shadow:none;padding:var(--spacing-3) var(--spacing-5);gap:var(--spacing-2)}
-#brand{color:var(--color-on-accent);font:500 1.5rem/1 var(--font-family-heading);letter-spacing:-0.01em;margin-right:var(--spacing-4)}
+#brand{color:var(--color-on-accent);font:490 1.625rem/1 var(--font-family-heading);font-stretch:75%;letter-spacing:-0.01em;margin-right:var(--spacing-4)}
+.pop h3,#tvTitle{font-family:var(--font-family-body)}
 #brand svg{width:20px;height:20px}
 #q{border-color:transparent;height:42px}
 #askForm .btn.on{background:var(--color-on-accent);color:var(--color-text-primary);border-color:var(--color-on-accent);height:42px;padding:0 var(--spacing-5);font-weight:var(--font-weight-semibold)}

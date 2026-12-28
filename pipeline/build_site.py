@@ -123,7 +123,7 @@ h = h[:i] + GATE + h[i:]
 
 os.makedirs(OUT, exist_ok=True)
 open(f'{OUT}/index.html', 'w').write(h)
-for f in ('tokens.css', 'tour.css', 'tour.js', 'glyphs.js', 'logos.json', 'logo.svg'):
+for f in ('tokens.css', 'tour.css', 'tour.js', 'glyphs.js', 'logos.json', 'logo.svg', 'font.css', 'OFL.txt'):
     shutil.copy(f'{SRC}/{f}', f'{OUT}/{f}')
 for f in ('hoods.json', 'land.json', 'streets.json'):   # public map geometry only; the inventory never goes in public/
     shutil.copy(f'data/{f}', f'{OUT}/{f}')

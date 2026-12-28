@@ -1,10 +1,10 @@
-/* Locus look, Dec 2026: deep navy and white, Newsreader for names and titles, Hanken Grotesk for everything else. Token names stay Astryx's. */
+/* Locus look, Dec 2026: deep navy and white, Anybody (narrow) for names and titles, Familjen Grotesk for everything else; both ship in font.css (taste skill, OFL). Token names stay Astryx's. */
 /* Locus design tokens: the light values of @astryxdesign/theme-neutral 0.7.36, under Astryx's own token names,
    so these pages and the later React build on Astryx share one look. Every colour and face on a Locus page comes from here. */
 :root{
   color-scheme:light;
-  --font-family-body:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-  --font-family-heading:Newsreader,Georgia,"Times New Roman",serif;
+  --font-family-body:"Familjen Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --font-family-heading:Anybody,system-ui,sans-serif;
   --font-weight-normal:400;--font-weight-medium:500;--font-weight-semibold:600;--font-weight-bold:700;
   --font-size-xs:0.75rem;--font-size-sm:0.8125rem;--font-size-base:0.875rem;--font-size-md:1rem;--font-size-lg:1.0625rem;--font-size-xl:1.25rem;--font-size-2xl:1.5rem;
   --color-background-surface:#ffffff;--color-background-body:#eef2f7;--color-background-muted:#eef2f7;--color-background-inverted:#0c1f3a;
