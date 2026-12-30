@@ -316,7 +316,15 @@ a{color:var(--color-text-primary)}
       if(!d.spaces.length){data=null;lead('This email is not on the Locus access list.');say('Ask César to add you, or sign in with a different address.');form(true);sb.auth.signOut();return}
       started=true;$('gate').hidden=true;
       var b=document.createElement('button');b.type='button';b.className='btn small';b.id='signOut';b.textContent='Sign out';b.addEventListener('click',function(){sb.auth.signOut().then(function(){location.reload()})});
-      var bar=document.getElementById('bar');if(bar)bar.insertBefore(b,document.getElementById('askOut'));
+      var cc=document.createElement('button');cc.type='button';cc.className='btn small';cc.id='connectClaude';cc.textContent='Connect Claude';
+      cc.addEventListener('click',function(){
+        if(!window.confirm('This creates your personal Locus connector address for Claude. If you made one before, the old one stops working. Continue?'))return;
+        sb.rpc('create_connector_key').then(function(r){
+          if(r.error){window.alert('The address could not be created. '+r.error.message);return}
+          window.prompt('Your personal Locus connector address. Copy it, then add it in Claude as a custom connector named Locus. Keep it private: it works like a password.','https://vaslkzdwakuxofwtblnp.supabase.co/functions/v1/locus-mcp?key='+r.data);
+        });
+      });
+      var bar=document.getElementById('bar');if(bar){cc.style.marginLeft='auto';b.style.marginLeft='0';bar.insertBefore(cc,document.getElementById('askOut'));bar.insertBefore(b,document.getElementById('askOut'))}
       go();
     }).catch(function(e){data=null;lead('The inventory could not be loaded.');say((e&&e.message)||'Please reload the page.');form(true)});
   }
