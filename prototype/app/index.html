@@ -632,11 +632,15 @@ function drawDet(keep){
   el.innerHTML=out;el.hidden=false;$('side').classList.add('open');el.scrollTop=keep?y:0;if(detIO)detIO.disconnect();detIO=Tour.covers(el,false,el);
   hot(det.k);
 }
-function glow(la,lo){if(engine!=='open')return;var n=0,id=det&&det.k,run=function(){if(!det||det.k!==id)return;if(!Tour.lift(map,lo,la)&&n++<4)setTimeout(run,700)};map.once('idle',run);run()}
+function glow(la,lo){if(engine!=='open')return;var n=0,id=det&&det.k,run=function(){if(!det||det.k!==id)return;var up=Tour.lift(map,lo,la);if(up)flag(la,lo,up);else if(n++<4)setTimeout(run,700)};unflag();map.once('idle',run);run()}
+/* the open space's label stands on its roof on the 3D map */
+var FL=null;
+function unflag(){if(FL){map.off('move',FL.f);FL.m.remove();FL=null}}
+function flag(la,lo,up){unflag();var l=perB[det.k]||[],e=document.createElement('div');e.className='roof';e.textContent=l[0]?l[0].a:'';var m=new maplibregl.Marker({element:e,anchor:'bottom'}).setLngLat([lo,la]).addTo(map),f=function(){var r=Tour.rise(map,lo,la,up);m.setOffset([r[0],r[1]-6])};FL={m:m,f:f};map.on('move',f);f()}
 function goTo(la,lo){map.easeTo({center:[lo,la],zoom:Math.max(map.getZoom(),16),pitch:engine==='open'&&is3d?60:map.getPitch(),duration:900});glow(la,lo)}
 function openSpace(id,fromB){var s=BY[id];if(!s)return;closeTip();var was=det&&det.k;det={k:s._b,id:id,b:!!fromB,p:0};drawDet();if(was!==s._b)goTo(s.la,s.lo)}
 function openPop(k){var l=perB[k];if(!l)return;closeTip();if(l.length===1){openSpace(l[0].id);return}det={k:k,id:null};drawDet();goTo(l[0].la,l[0].lo)}
-function closePop(){if(!det)return;det=null;drawDet();try{Tour.lift(map,null)}catch(e){}}
+function closePop(){if(!det)return;det=null;drawDet();try{unflag();Tour.lift(map,null)}catch(e){}}
 function detBack(){if(det&&det.b){det={k:det.k,id:null};drawDet()}else closePop()}
 function closeTip(){if(tip){tip.remove();tip=null;tipKey=null}}
 function hit(pt){var L=['tags','pins'].filter(function(x){return map.getLayer(x)});if(!L.length)return null;var f=map.queryRenderedFeatures([[pt.x-5,pt.y-5],[pt.x+5,pt.y+5]],{layers:L});return f.length?f[0].properties.k:null}
@@ -939,6 +943,7 @@ if(window.claude&&claude.hot&&claude.hot.ready)claude.hot.ready(function(d){star
 .rt .tag{display:inline-block;margin-top:4px}
 .add{width:34px;height:34px;border-radius:50%;border:1px solid var(--color-border-control);background:var(--color-background-surface);font-size:18px;line-height:1;cursor:pointer;color:var(--color-text-primary)}
 .add:hover{border-color:var(--color-accent)}.add.on{background:var(--color-text-info);border-color:var(--color-text-info);color:#fff;font-size:15px}
+.roof{pointer-events:none;background:var(--color-accent);color:var(--color-on-accent);font-size:var(--font-size-sm);font-weight:var(--font-weight-semibold);padding:6px 10px;border-radius:var(--radius-element);border:2px solid var(--color-on-accent);box-shadow:var(--shadow-raised);white-space:nowrap}
 #side{position:relative;background:var(--color-background-surface)}
 #side.open>#sHead,#side.open>#list{visibility:hidden}
 #det{position:absolute;inset:0;overflow-y:auto;background:var(--color-background-surface);border-radius:inherit;display:flex;flex-direction:column}
