@@ -143,7 +143,7 @@ GOOGLE_CLIENT_ID = '709279443717-501hb974kpgb7u31eou57cc48hfsecsh.apps.googleuse
 assert h.count('<body>') == 1
 h = h.replace('<body>', '<body>\n<script>window.LOCUS_OPEN_MAP=1;window.LOCUS_GOOGLE_CLIENT_ID="' + GOOGLE_CLIENT_ID + '"</script>')
 open(f'{OUT}/index.html', 'w').write(h)
-for f in ('tokens.css', 'tour.css', 'tour.js', 'glyphs.js', 'logos.json', 'logo.svg', 'font.css', 'OFL.txt', 'og.png'):
+for f in ('tokens.css', 'tour.css', 'tour.js', 'glyphs.js', 'logos.json', 'logo.svg', 'plans.js', 'font.css', 'OFL.txt', 'og.png'):
     shutil.copy(f'{SRC}/{f}', f'{OUT}/{f}')
 os.makedirs(f'{OUT}/p', exist_ok=True)   # the client page: /p/<code> shows one saved presentation and nothing else
 open(f'{OUT}/p/index.html', 'w').write(open('prototype/presentation/p.html').read().replace('__URL__', SUPABASE_URL).replace('__KEY__', SUPABASE_KEY))
