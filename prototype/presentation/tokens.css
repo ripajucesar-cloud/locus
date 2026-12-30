@@ -20,7 +20,7 @@
   --spacing-1:0.25rem;--spacing-2:0.5rem;--spacing-3:0.75rem;--spacing-4:1rem;--spacing-5:1.25rem;--spacing-6:1.5rem;--spacing-7:1.75rem;--spacing-8:2rem;
   --dur-micro:120ms;--dur-short:200ms;
   /* map: neutral paper, white streets, the one warm road tone for highways */
-  --map-water:#c6d5e6;--map-land:#f3f5f8;--map-land-far:#e9edf3;--map-street:#ffffff;--map-highway:#dfe5ee;--map-label:#6b7890;
+  --map-water:#cbd8e5;--map-land:#eceff3;--map-land-far:#eceff3;--map-street:#ffffff;--map-highway:#ffffff;--map-label:#66717f;
 }
 html,body{overflow-x:clip}
 ::selection{background:var(--color-accent);color:var(--color-on-accent)}

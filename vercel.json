@@ -1,4 +1,7 @@
 {
   "outputDirectory": "public",
-  "rewrites": [{ "source": "/p/:code", "destination": "/p/index.html" }]
+  "rewrites": [
+    { "source": "/p/:name/:code", "destination": "/api/p?code=:code" },
+    { "source": "/p/:code", "destination": "/api/p?code=:code" }
+  ]
 }

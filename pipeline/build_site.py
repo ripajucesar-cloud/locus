@@ -105,8 +105,17 @@ GATE = r'''<style>
     var me=function(){return sb.auth.getSession().then(function(r){var u=r.data&&r.data.session&&r.data.session.user;if(!u)throw new Error('You are signed out.');return u.email})};
     var chk=function(r){if(r.error)throw new Error(r.error.message);return r};
     window.LOCUS_SHARE=function(code,p){return me().then(function(email){
-      return sb.from('presentations').insert({slug:code,title:p.title,client_name:p.client||null,client_company:p.company||null,logo_path:p.logo||null,created_by:email}).then(chk)
-        .then(function(){return sb.from('presentation_spaces').insert(p.spaces.map(function(s,i){return {slug:code,position:i+1,space_id:s.id,bullets:s.n}})).then(chk)})})};
+      return sb.from('presentations').insert({slug:code,title:p.title,client_name:p.client||null,client_company:p.company||null,logo_path:p.logo||null,card_path:p.card||null,created_by:email}).then(chk)
+        .then(function(){return sb.from('presentation_spaces').insert(p.spaces.map(function(s,i){return {slug:code,position:i+1,space_id:s.id,bullets:s.n,photos:s.p||null}})).then(chk)})})};
+    var put=function(blob,dir){var a=new Uint8Array(14),n='';crypto.getRandomValues(a);for(var i=0;i<a.length;i++)n+=(a[i]%36).toString(36);var path=dir+'/'+n+'.jpg';
+      return sb.storage.from('space-photos').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'}).then(chk).then(function(){return '__URL__/storage/v1/object/public/space-photos/'+path})};
+    window.LOCUS_UPLOAD_CARD=function(b){return put(b,'cards')};
+    /* a broker's own photo: turned upright, kept to 2000 px, saved as a JPEG */
+    window.LOCUS_UPLOAD_PHOTO=function(f){return new Promise(function(ok,no){
+      var u=URL.createObjectURL(f),i=new Image();i.onerror=function(){URL.revokeObjectURL(u);no(new Error('this file could not be read as a picture. Save it as a JPEG or PNG and try again.'))};
+      i.onload=function(){var k=Math.min(1,2000/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);
+        c.toBlob(function(b){if(!b){no(new Error('this picture could not be prepared.'));return}put(b,'spaces').then(function(x){ok({u:x,w:c.width,h:c.height})},no)},'image/jpeg',0.86)};
+      i.src=u})};
     window.LOCUS_UPLOAD_LOGO=function(f){var ext=({'image/png':'png','image/jpeg':'jpg','image/webp':'webp'})[f.type];if(!ext)return Promise.reject(new Error('Use a PNG, JPEG or WebP file.'));
       var a=new Uint8Array(12),n='';crypto.getRandomValues(a);for(var i=0;i<a.length;i++)n+=(a[i]%36).toString(36);var path=n+'.'+ext;
       return sb.storage.from('logos').upload(path,f,{contentType:f.type,cacheControl:'31536000'}).then(chk).then(function(){return '__URL__/storage/v1/object/public/logos/'+path})};
@@ -146,8 +155,12 @@ h = h.replace('<body>', '<body>\n<script>window.LOCUS_OPEN_MAP=1;window.LOCUS_GO
 open(f'{OUT}/index.html', 'w').write(h)
 for f in ('tokens.css', 'tour.css', 'tour.js', 'glyphs.js', 'logos.json', 'logo.svg', 'plans.js', 'font.css', 'OFL.txt', 'og.png'):
     shutil.copy(f'{SRC}/{f}', f'{OUT}/{f}')
+os.makedirs('api', exist_ok=True)
 os.makedirs(f'{OUT}/p', exist_ok=True)   # the client page: /p/<code> shows one saved presentation and nothing else
 open(f'{OUT}/p/index.html', 'w').write(open('prototype/presentation/p.html').read().replace('__URL__', SUPABASE_URL).replace('__KEY__', SUPABASE_KEY))
 for f in ('hoods.json', 'land.json', 'streets.json'):   # public map geometry only; the inventory never goes in public/
     shutil.copy(f'data/{f}', f'{OUT}/{f}')
 print('built', OUT, len(h))
+# the same client page, bundled with api/p.js, which writes 'Made for ...' into it before it is sent
+import json
+open('api/_page.js', 'w').write('module.exports=' + json.dumps({'html': open(f'{OUT}/p/index.html').read(), 'url': SUPABASE_URL, 'key': SUPABASE_KEY}) + ';\n')
