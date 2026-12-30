@@ -34,7 +34,7 @@ a{color:var(--color-text-primary);text-underline-offset:3px}
 .btn.on:hover{background:#1b3157}
 .btn.small{height:32px;padding:0 10px;font-size:var(--font-size-sm)}
 .btn[disabled]{opacity:.45;cursor:default}
-input[type=text],input[type=number],select{height:36px;width:100%;padding:0 10px;border:1px solid var(--color-border-control);border-radius:var(--radius-element);background:var(--color-background-surface)}
+input[type=text],input[type=number],select{height:36px;width:100%;padding:0 10px;border:1px solid var(--color-border-control);border-radius:var(--radius-element);background:var(--color-background-surface);color:var(--color-text-primary)}
 input[type=text]:focus,input[type=number]:focus,select:focus{border-color:var(--color-accent);outline:1px solid var(--color-accent);outline-offset:0}
 input::placeholder{color:#6b7482}
 input[type=checkbox]{accent-color:var(--color-accent);width:15px;height:15px;margin:0;flex:none}
@@ -114,7 +114,7 @@ input[type=checkbox]{accent-color:var(--color-accent);width:15px;height:15px;mar
 #tabRes.on,#tabSel.on{border-bottom-color:var(--color-accent);color:var(--color-text-primary);font-weight:600}
 #mlBtn{margin-left:auto}#copyBtn,#clearBtn{margin-bottom:10px}#msg{flex-basis:100%;color:var(--color-text-secondary);font-size:var(--font-size-sm)}#msg:empty{display:none}#msg:not(:empty){padding-bottom:8px}
 #list{overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:#c5ccd6 transparent}
-.row{display:grid;grid-template-columns:148px minmax(0,1fr) 32px;gap:16px;padding:14px 14px 14px 20px;border-bottom:1px solid var(--color-border);cursor:pointer}
+.row{display:grid;grid-template-columns:148px minmax(0,1fr) 32px;gap:14px;padding:14px 14px 14px 20px;border-bottom:1px solid var(--color-border);cursor:pointer}
 .row:hover{background:#f8f9fa}.row.cur{background:var(--color-background-muted)}
 .row>.tr-cov,.nop{width:148px;height:108px;border-radius:var(--radius-inner);cursor:pointer}
 .nop{display:grid;place-items:center;background:var(--color-background-muted);color:var(--color-text-secondary);font-size:var(--font-size-xs)}
@@ -123,7 +123,7 @@ input[type=checkbox]{accent-color:var(--color-accent);width:15px;height:15px;mar
 .rt small{font-size:var(--font-size-sm);font-weight:400;letter-spacing:0;color:var(--color-text-secondary)}.rt .na{font-size:var(--font-size-base);line-height:1.67}
 .rt b{margin-top:3px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rt span{color:var(--color-text-secondary);font-size:var(--font-size-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rt ul{display:flex;flex-wrap:wrap;gap:0 14px;list-style:none;margin:auto 0 0;padding:4px 0 0;font-size:var(--font-size-sm);font-variant-numeric:tabular-nums}
+.rt ul{display:flex;flex-wrap:wrap;gap:0 10px;list-style:none;margin:auto 0 0;padding:4px 0 0;font-size:var(--font-size-sm);font-variant-numeric:tabular-nums}
 .tag{align-self:flex-start;margin-top:5px;font-size:var(--font-size-xs)!important;font-weight:500;border-radius:var(--radius-inner);padding:1px 6px;background:var(--color-background-muted);color:var(--color-text-secondary)}
 .tag.U{color:#6b5300!important;background:#fbf3d9}
 .add{width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:var(--radius-element);background:none;color:var(--color-text-secondary);cursor:pointer}
@@ -356,6 +356,7 @@ input[type=checkbox]{accent-color:var(--color-accent);width:15px;height:15px;mar
   function enter(){
     if(started)return;form(false);lead('Loading the inventory.');say('');
     load().then(function(d){
+      if(started)return;   /* sign-in reports itself more than once; set the page up only the first time */
       if(!d.spaces.length){data=null;lead('This email is not on the Locus access list.');say('Ask César to add you, or sign in with a different address.');form(true);sb.auth.signOut();return}
       started=true;$('gate').hidden=true;
       var b=document.createElement('button');b.type='button';b.className='btn small';b.id='signOut';b.textContent='Sign out';b.addEventListener('click',function(){sb.auth.signOut().then(function(){location.reload()})});

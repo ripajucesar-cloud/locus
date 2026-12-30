@@ -83,6 +83,7 @@ GATE = r'''<style>
   function enter(){
     if(started)return;form(false);lead('Loading the inventory.');say('');
     load().then(function(d){
+      if(started)return;   /* sign-in reports itself more than once; set the page up only the first time */
       if(!d.spaces.length){data=null;lead('This email is not on the Locus access list.');say('Ask César to add you, or sign in with a different address.');form(true);sb.auth.signOut();return}
       started=true;$('gate').hidden=true;
       var b=document.createElement('button');b.type='button';b.className='btn small';b.id='signOut';b.textContent='Sign out';b.addEventListener('click',function(){sb.auth.signOut().then(function(){location.reload()})});
