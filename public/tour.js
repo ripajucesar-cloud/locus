@@ -5,6 +5,9 @@ var Tour=(function(){
   var AGENT={n:'César Ripa',c:'Norman Bobrow & Co.',p:'(267) 690-8956',e:'cesar@normanbobrow.com'};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   var fmt=function(n){return Number(n).toLocaleString('en-US')};
+  /* icons: Lucide (ISC licence), one stroke weight throughout */
+  var IC={"search": "<path d=\"m21 21-4.34-4.34\"/> <circle cx=\"11\" cy=\"11\" r=\"8\"/>", "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>", "chevron-left": "<path d=\"m15 18-6-6 6-6\"/>", "chevron-right": "<path d=\"m9 18 6-6-6-6\"/>", "arrow-up": "<path d=\"m5 12 7-7 7 7\"/> <path d=\"M12 19V5\"/>", "arrow-down": "<path d=\"M12 5v14\"/> <path d=\"m19 12-7 7-7-7\"/>", "x": "<path d=\"M18 6 6 18\"/> <path d=\"m6 6 12 12\"/>", "bookmark": "<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "mail": "<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/> <rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>", "pentagon": "<path d=\"M10.83 2.38a2 2 0 0 1 2.34 0l8 5.74a2 2 0 0 1 .73 2.25l-3.04 9.26a2 2 0 0 1-1.9 1.37H7.04a2 2 0 0 1-1.9-1.37L2.1 10.37a2 2 0 0 1 .73-2.25z\"/>", "ban": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M4.929 4.929 19.07 19.071\"/>", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/> <path d=\"M3 3v5h5\"/>", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/> <circle cx=\"12\" cy=\"10\" r=\"3\"/>", "external-link": "<path d=\"M15 3h6v6\"/> <path d=\"M10 14 21 3\"/> <path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>", "images": "<path d=\"m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16\"/> <path d=\"M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2\"/> <circle cx=\"13\" cy=\"7\" r=\"1\" fill=\"currentColor\"/> <rect x=\"8\" y=\"2\" width=\"14\" height=\"14\" rx=\"2\"/>", "download": "<path d=\"M12 15V3\"/> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/> <path d=\"m7 10 5 5 5-5\"/>", "phone": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>", "box": "<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/> <path d=\"m3.3 7 8.7 5 8.7-5\"/> <path d=\"M12 22V12\"/>"};
+  function ico(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>'}
   var pad=function(n){return (n<10?'0':'')+n};
   function sheet(p){return 'g/'+('00'+p[0]).slice(-3)+'.jpg'}
   function cell(p,h,eager,label){
@@ -33,7 +36,7 @@ var Tour=(function(){
   function light(s,k){
     shut();var g=s.g,P=window.LOCUS_PLANS||{},h=Math.min(CELL,Math.round(window.innerHeight*0.78)),w=Math.min(1,(window.innerWidth-40)/Math.max(1,Math.round(h*g[k][2]/CELL)));h=Math.round(h*w);
     LB=document.createElement('div');LB.className='tr-lb';LB.setAttribute('role','dialog');LB.setAttribute('aria-label','Photo viewer');
-    LB.innerHTML=cell(g[k],h,true,'Photo '+(k+1)+' of '+g.length)+'<button type="button" data-x aria-label="Close">×</button>'+(g.length>1?'<button type="button" data-l="-1" aria-label="Previous photo">‹</button><button type="button" data-l="1" aria-label="Next photo">›</button>':'')+'<span>'+esc(s.a)+', '+(P[g[k][0]+'-'+g[k][1]]?'floor plan, ':'')+(k+1)+' of '+g.length+'</span>';
+    LB.innerHTML=cell(g[k],h,true,'Photo '+(k+1)+' of '+g.length)+'<button type="button" data-x aria-label="Close">'+ico('x')+'</button>'+(g.length>1?'<button type="button" data-l="-1" aria-label="Previous photo">'+ico('chevron-left')+'</button><button type="button" data-l="1" aria-label="Next photo">'+ico('chevron-right')+'</button>':'')+'<span>'+esc(s.a)+', '+(P[g[k][0]+'-'+g[k][1]]?'floor plan, ':'')+(k+1)+' of '+g.length+'</span>';
     LB.addEventListener('click',function(e){e.stopPropagation();var t=e.target;if(t.hasAttribute('data-l'))light(s,(k+ +t.getAttribute('data-l')+g.length)%g.length);else if(!t.classList.contains('tr-ph'))shut()});
     LB._s=s;LB._k=k;document.body.appendChild(LB);
   }
@@ -112,13 +115,13 @@ var Tour=(function(){
     if(s.cd)st.push(['Condition',s.cd]);if(s.lt)st.push(['Lease',s.lt]);if(s.ty)st.push(['Type',s.ty]);
     var li=function(x){return '<li>'+esc(x)+'</li>'};
     return '<li class="tr-card" data-id="'+esc(s.id)+'">'+
-      '<div class="tr-top"><span class="tr-num">'+(i+1)+'</span><div><h2>'+esc(s.a)+'</h2><p class="tr-sub">'+esc([s.s,s.ar||s.bo].filter(Boolean).join(', '))+'</p></div>'+(edit?'<span class="tr-mv"><button type="button" class="tr-rm" data-mv="-1" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button type="button" class="tr-rm" data-mv="1" aria-label="Move down"'+(i<n-1?'':' disabled')+'>↓</button><button type="button" class="tr-rm" data-rm="'+esc(s.id)+'">Remove</button></span>':'')+'</div>'+
-      (ph.length?'<div class="tr-mos n'+Math.min(3,ph.length)+'">'+ph.slice(0,3).map(function(k,i){return cover(g[k],'data-k="'+k+'" tabindex="0"','Photo '+(i+1)+' of '+ph.length)}).join('')+(g.length>1?'<button type="button" class="tr-all" data-k="'+ph[0]+'">'+(ph.length>1?'View '+ph.length+' photos':'View photo')+(sp.pl.length?' and floor plan':'')+'</button>':'')+'</div>':(sp.pl.length?'':'<div class="tr-noph">Photos on request.</div>'))+
+      '<div class="tr-top"><span class="tr-num">'+(i+1)+'</span><div><h2>'+esc(s.a)+'</h2><p class="tr-sub">'+esc([s.s,s.ar||s.bo].filter(Boolean).join(', '))+'</p></div>'+(edit?'<span class="tr-mv"><button type="button" class="tr-rm" data-mv="-1" aria-label="Move up"'+(i?'':' disabled')+'>'+ico('arrow-up')+'</button><button type="button" class="tr-rm" data-mv="1" aria-label="Move down"'+(i<n-1?'':' disabled')+'>'+ico('arrow-down')+'</button><button type="button" class="tr-rm" data-rm="'+esc(s.id)+'">Remove</button></span>':'')+'</div>'+
+      (ph.length?'<div class="tr-mos n'+Math.min(3,ph.length)+'">'+ph.slice(0,3).map(function(k,i){return cover(g[k],'data-k="'+k+'" tabindex="0"','Photo '+(i+1)+' of '+ph.length)}).join('')+(g.length>1?'<button type="button" class="tr-all" data-k="'+ph[0]+'">'+ico('images')+(ph.length>1?ph.length+' photos':'Photo')+(sp.pl.length?' and floor plan':'')+'</button>':'')+'</div>':(sp.pl.length?'':'<div class="tr-noph">Photos on request.</div>'))+
       '<div class="tr-cols'+(notes.length?'':' one')+'"><section class="tr-spec"><h3>Details</h3><dl>'+st.map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join('')+'</dl></section>'+
       (notes.length?'<section class="tr-high"><h3>Highlights</h3><ul class="tr-notes">'+notes.slice(0,edit?99:6).map(li).join('')+'</ul>'+(!edit&&notes.length>6?'<details class="tr-more"><summary>More highlights</summary><ul class="tr-notes">'+notes.slice(6).map(li).join('')+'</ul></details>':'')+'</section>':'')+'</div>'+
       (sp.pl.length?'<section class="tr-planw"><h3>Floor plan</h3>'+sp.pl.slice(0,2).map(function(k){var p=g[k];return '<div class="tr-plan" role="img" tabindex="0" aria-label="Floor plan of '+esc(s.a)+'" data-k="'+k+'" data-bg="'+sheet(p)+'" style="aspect-ratio:'+p[2]+'/'+CELL+';max-width:'+Math.min(p[2],640)+'px;background-size:'+(p[4]/p[2]*100).toFixed(2)+'% auto;background-position:0 '+(p[3]>1?(p[1]/(p[3]-1)*100).toFixed(3):0)+'%"></div>'}).join('')+'</section>':'')+
       (edit?'<div class="tr-edit"><button type="button" class="tr-rm" data-ed="'+esc(s.id)+'">'+(notes.length?'Edit bullet points':'Add bullet points')+'</button></div>':'')+
-      '<a class="tr-maps" href="https://www.google.com/maps/search/?api=1&query='+s.la+','+s.lo+'" target="_blank" rel="noopener">Open in Google Maps</a></li>';
+      '<a class="tr-maps" href="https://www.google.com/maps/search/?api=1&query='+s.la+','+s.lo+'" target="_blank" rel="noopener">'+ico('map-pin')+'Open in Google Maps</a></li>';
   }
   function tok(n,d){try{return getComputedStyle(document.querySelector('.tr')||document.documentElement).getPropertyValue(n).trim()||d}catch(e){return d}}
   /* Overview at the top of the list: one sentence on the range, then a row per space that jumps to it. */
@@ -133,18 +136,18 @@ var Tour=(function(){
     if(sf)facts.push(['Size',sf[0]===sf[1]?fmt(sf[0])+' SF':fmt(sf[0])+' to '+fmt(sf[1])+' SF']);
     if(r)facts.push(['Asking rent',(r[0]===r[1]?'$'+r[0]:'$'+r[0]+' to $'+r[1])+' per SF']);
     var who=m.client||m.company,lg=logoSrc(m.logo),ok=!!lg,pics=list.filter(function(s){return s.g&&s.g.length});
-    return '<div class="tr-pb'+(ok?' has-logo':'')+'">'+
-      '<p class="tr-pb-spine">'+esc(AGENT.n)+', '+esc(AGENT.c)+'</p>'+
+    var first=AGENT.n.split(' ')[0],tel='<a href="tel:'+AGENT.p.replace(/\D/g,'')+'">'+ico('phone')+esc(AGENT.p)+'</a>',mail='<a href="mailto:'+esc(AGENT.e)+'">'+ico('mail')+esc(AGENT.e)+'</a>';
+    var show=pics.slice(0,pics.length>=5?5:Math.min(3,pics.length));
+    return '<div class="tr-mast"><div class="tr-brand">'+PIN+'Locus</div><p>'+esc(AGENT.n)+', '+esc(AGENT.c)+'</p><div class="tr-agent">'+tel+mail+(m.pdf?'<button type="button" class="tr-pdf" data-pdf>'+ico('download')+'Save as PDF</button>':'')+'</div></div>'+
+      '<div class="tr-cvr'+(show.length?'':' nophoto')+'"><div class="tr-cv">'+
+      (ok?'<div class="tr-cv-logo"><img alt="'+esc(m.company||m.client||'Client')+' logo" src="'+esc(lg)+'"></div>':'')+
+      (who?'<p class="tr-cv-who">Prepared for <b>'+esc(who)+'</b>'+(m.client&&m.company?', '+esc(m.company):'')+'</p>':'')+
       '<h1>'+esc(m.title||'Available spaces')+'</h1>'+
-      (ok?'<div class="tr-pb-logo"><img alt="'+esc(m.company||m.client||'Client')+' logo" src="'+esc(lg)+'"></div>':'')+
-      '<div class="tr-pb-work">'+
-      (who?'<div class="tr-cv-who">'+(ok?'':'<span class="tr-cv-mono" aria-hidden="true">'+esc(initials(m.company||m.client))+'</span>')+'<div><span>Prepared for</span><b>'+esc(who)+'</b>'+(m.client&&m.company?'<span>'+esc(m.company)+'</span>':'')+'</div></div>':'')+
-      '<dl class="tr-cv-facts">'+facts.map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join('')+'</dl></div>'+
-      (list.length?'<div class="tr-pb-act"><button type="button" class="tr-pb-btn" data-go="'+esc(list[0].id)+'">See the spaces</button></div>':'')+
-      '<div class="tr-bar"><div class="tr-brand">'+PIN+'Locus</div><div class="tr-agent"><a href="tel:'+AGENT.p.replace(/\D/g,'')+'">'+esc(AGENT.p)+'</a><a href="mailto:'+esc(AGENT.e)+'">'+esc(AGENT.e)+'</a>'+(m.pdf?'<button type="button" class="tr-pdf" data-pdf>Save as PDF</button>':'')+'</div></div></div>'+
-      (pics.length>1?'<div class="tr-film">'+list.map(function(s,i){return s.g&&s.g.length?'<button type="button" data-go="'+esc(s.id)+'">'+cell(s.g[split(s).ph.concat(split(s).pl)[0]],FILM,true,'')+'<span><b>'+(i+1)+'</b>'+esc(s.a)+'</span></button>':''}).join('')+'</div>':'');
+      '<dl class="tr-cv-facts">'+facts.map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join('')+'</dl>'+
+      (list.length?'<button type="button" class="tr-pb-btn" data-go="'+esc(list[0].id)+'">See the spaces</button>':'')+'</div>'+
+      (show.length?'<div class="tr-cvph n'+show.length+'">'+show.map(function(s){var sp=split(s),i=list.indexOf(s)+1;return '<button type="button" data-go="'+esc(s.id)+'">'+cover(s.g[sp.ph.concat(sp.pl)[0]],'','')+'<span><b>'+i+'</b>'+esc(s.a)+'</span></button>'}).join('')+'</div>':'')+'</div>';
   }
-  function closing(){return '<li class="tr-end"><h2>Like any of these?</h2><p>Send me the numbers and I will set up the tours.</p><div><a href="mailto:'+esc(AGENT.e)+'">Email '+esc(AGENT.n.split(' ')[0])+'</a><a href="tel:'+AGENT.p.replace(/\D/g,'')+'">Call '+esc(AGENT.p)+'</a></div></li>'}
+  function closing(){return '<li class="tr-end"><h2>Want to see any of these?</h2><p>Send me the numbers and I will set up the tours.</p><address><b>'+esc(AGENT.n)+'</b><span>'+esc(AGENT.c)+'</span><a href="tel:'+AGENT.p.replace(/\D/g,'')+'">'+ico('phone')+esc(AGENT.p)+'</a><a href="mailto:'+esc(AGENT.e)+'">'+ico('mail')+esc(AGENT.e)+'</a></address></li>'}
   function intro(list){
     var sf=list.map(function(s){return s.sf}).filter(function(x){return x!=null}),r=list.map(function(s){return s.r}).filter(function(x){return x!=null}),line=[];
     var lo=function(a){return Math.min.apply(null,a)},hi=function(a){return Math.max.apply(null,a)};
@@ -171,7 +174,7 @@ var Tour=(function(){
     var q=function(s){return root.querySelector(s)},ol=q('.tr-list'),sc=q('.tr'),meta={title:o.title||'',client:o.client||'',company:o.company||'',logo:o.logo||'',pdf:!o.edit},notes=o.notes||{};
     function head(m){
       if(m)for(var k in m)meta[k]=m[k];
-      q('.tr-hero').innerHTML=hero(list,meta);
+      q('.tr-hero').innerHTML=hero(list,meta);covers(q('.tr-hero'),true);
     }
     function lazy(){
       if(cio)cio.disconnect();cio=covers(ol,false,sc);
@@ -229,7 +232,6 @@ var Tour=(function(){
       lazy();pins();spy();
       /* spaces rise into place as the reader reaches them */
       if(rev){rev.disconnect();rev=null}
-      if(!o.edit&&!calm&&'IntersectionObserver' in window){ol.classList.add('tr-anim');rev=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');rev.unobserve(e.target)}})},{root:sc,rootMargin:'0px 0px -8% 0px'});[].forEach.call(ol.querySelectorAll('.tr-card,.tr-intro,.tr-end'),function(el){rev.observe(el)})}
     }
     function key(e){
       if(e.key==='Enter'&&e.target.getAttribute){if(e.target.getAttribute('data-go')){go(e.target.getAttribute('data-go'));return}if(e.target.hasAttribute('data-k')&&e.target.tagName!=='BUTTON')e.target.click()}}
@@ -246,10 +248,10 @@ var Tour=(function(){
       if(t.hasAttribute('data-k')){var c=t.closest('.tr-card'),s=list.filter(function(x){return x.id===c.getAttribute('data-id')})[0];if(s)light(s,+t.getAttribute('data-k'))}});
     sc.addEventListener('scroll',function(e){if(e.target===sc){if(!raf)raf=requestAnimationFrame(spy)}},true);
     q('.tr-hero').addEventListener('click',function(e){if(e.target.hasAttribute&&e.target.hasAttribute('data-pdf')){pdf();return}var b=e.target.closest&&e.target.closest('[data-go]');if(b)go(b.getAttribute('data-go'))});
-    var size=function(){sc.style.setProperty('--tr-h',sc.clientHeight+'px');if(!sc.classList.contains('tr-printing'))[].forEach.call(ol.querySelectorAll('.tr-cov'),fit)},ro2=null;size();
+    var size=function(){sc.style.setProperty('--tr-h',sc.clientHeight+'px');if(!sc.classList.contains('tr-printing'))[].forEach.call(sc.querySelectorAll('.tr-cov'),fit)},ro2=null;size();
     if(window.ResizeObserver){ro2=new ResizeObserver(size);ro2.observe(sc)}
     /* printing: one page for the cover, one per space, no map; every photo is loaded first */
-    function paper(on){sc.classList.toggle('tr-printing',on);[].forEach.call(ol.querySelectorAll('.tr-cov'),function(el){fit(el);if(on)paint(el)});if(on)[].forEach.call(ol.querySelectorAll('[data-bg]'),show)}
+    function paper(on){sc.classList.toggle('tr-printing',on);[].forEach.call(sc.querySelectorAll('.tr-cov'),function(el){fit(el);if(on)paint(el)});if(on)[].forEach.call(ol.querySelectorAll('[data-bg]'),show)}
     var pOn=function(){paper(true)},pOff=function(){paper(false)};window.addEventListener('beforeprint',pOn);window.addEventListener('afterprint',pOff);
     function pdf(){
       var b=q('[data-pdf]'),urls={};list.forEach(function(s){var sp=split(s);sp.ph.slice(0,3).concat(sp.pl.slice(0,2)).forEach(function(k){urls[sheet(s.g[k])]=1})});
@@ -306,5 +308,5 @@ var Tour=(function(){
     for(i=0;i<m[1].length;i+=3)ids.push(sid(m[1].substr(i,3)));
     return {ids:ids,title:unhex(m[2]),client:unhex(m[3]),company:'',logo:'',notes:{}};
   }
-  return {mount:mount,encode:encode,decode:decode,bullets:bullets,split:split,cover:cover,covers:covers,light:light,lightOpen:function(){return !!LB},tuneMap:tuneMap,lift:lift,rise:rise,city:CITY};
+  return {mount:mount,encode:encode,decode:decode,bullets:bullets,split:split,cover:cover,covers:covers,light:light,lightOpen:function(){return !!LB},tuneMap:tuneMap,ico:ico,lift:lift,rise:rise,city:CITY};
 })();

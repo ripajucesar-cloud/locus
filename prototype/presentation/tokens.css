@@ -1,22 +1,22 @@
-/* Locus look, Dec 2026: deep navy and white, Anybody (narrow) for names and titles, Familjen Grotesk for everything else; both ship in font.css (taste skill, OFL). Token names stay Astryx's. */
+/* Locus look: one typeface (Libre Franklin, in font.css), navy for actions and the bar, cool greys, small corners. */
 /* Locus design tokens: the light values of @astryxdesign/theme-neutral 0.7.36, under Astryx's own token names,
    so these pages and the later React build on Astryx share one look. Every colour and face on a Locus page comes from here. */
 :root{
   color-scheme:light;
-  --font-family-body:"Familjen Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-  --font-family-heading:Anybody,system-ui,sans-serif;
+  --font-family-body:"Libre Franklin",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --font-family-heading:var(--font-family-body);
   --font-weight-normal:400;--font-weight-medium:500;--font-weight-semibold:600;--font-weight-bold:700;
   --font-size-xs:0.75rem;--font-size-sm:0.8125rem;--font-size-base:0.875rem;--font-size-md:1rem;--font-size-lg:1.0625rem;--font-size-xl:1.25rem;--font-size-2xl:1.5rem;
-  --color-background-surface:#ffffff;--color-background-body:#eef2f7;--color-background-muted:#eef2f7;--color-background-inverted:#0c1f3a;
+  --color-background-surface:#ffffff;--color-background-body:#f3f4f6;--color-background-muted:#f3f4f6;--color-background-inverted:#0c1f3a;
   --color-accent:#0c1f3a;--color-accent-muted:#0c1f3a14;--color-on-accent:#ffffff;--color-accent-ink:#ffffff;--color-shadow:#0000002e;
-  --color-text-primary:#0c1f3a;--color-text-secondary:#56637a;--color-text-disabled:#95a0b3;
+  --color-text-primary:#0c1f3a;--color-text-secondary:#5a6474;--color-text-disabled:#95a0b3;
   --color-text-success:#2f7d33;--color-text-warning:#836700;--color-text-error:#c0262c;--color-text-info:#0b5394;
   --color-success:#198100;--color-warning:#ffce2f;--color-neutral:#919191;
-  --color-border:#e4e9f0;--color-border-emphasized:#d3dbe6;--color-border-control:#c3cddb;
-  --color-overlay:#00000080;--color-overlay-hover:#0000000d;--color-skeleton:#e4e9f0;
+  --color-border:#e5e7eb;--color-border-emphasized:#d5d9e0;--color-border-control:#b9c0ca;
+  --color-overlay:#00000080;--color-overlay-hover:#0000000d;--color-skeleton:#e5e7eb;
   --color-scrim:#07142aeb;--color-on-scrim:#ffffff;--color-on-scrim-muted:#ffffff24;
-  --shadow-raised:0 1px 5px #00000040;
-  --radius-inner:4px;--radius-element:8px;--radius-container:12px;--radius-full:9999px;
+  --shadow-raised:0 1px 3px #0c1f3a40;
+  --radius-inner:3px;--radius-element:5px;--radius-container:6px;--radius-full:9999px;
   --spacing-1:0.25rem;--spacing-2:0.5rem;--spacing-3:0.75rem;--spacing-4:1rem;--spacing-5:1.25rem;--spacing-6:1.5rem;--spacing-7:1.75rem;--spacing-8:2rem;
   --dur-micro:120ms;--dur-short:200ms;
   /* map: neutral paper, white streets, the one warm road tone for highways */
