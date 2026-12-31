@@ -47,7 +47,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--color-background
     var notes={},list=(d.spaces||[]).map(function(s){if(s.n!=null)notes[s.id]=s.n;s.g=(s.g||[]).map(function(p){var k=String(p[0]).match(/(\d+)\.jpg$/);return [k?+k[1]:0,p[1],p[2],p[3],p[4]]});s.g=(s.p||[]).map(Tour.photo).filter(Boolean).concat(s.g);return s});
     if(!list.length){note('These spaces are no longer listed.','Please ask your broker for an updated presentation.');return}
     tour=Tour.mount(root,{list:list,title:d.title,client:d.client||'',company:d.company||'',logo:d.logo||'',notes:notes,edit:false,land:geo&&geo[0],streets:geo&&geo[1]});
-    document.title=[Tour.made(d),d.title||'Available spaces'].filter(Boolean).join(' | ');
    }).catch(function(){note('The presentation could not be loaded.','Please refresh the page, or ask your broker to resend the link.')});
   Promise.all([j('land.json'),j('streets.json')]).then(function(g){geo=g;if(tour)tour.map(g[0],g[1])}).catch(function(){});
 })();

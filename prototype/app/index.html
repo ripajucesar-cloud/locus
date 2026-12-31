@@ -785,25 +785,33 @@ function linkCard(l,m){
     if(r[0]){var I=r[0],rows=ph[3],cw=I.naturalWidth*ph[2]/ph[4],ch=I.naturalHeight/rows,z=Math.max(600/cw,630/ch),sw=600/z,sh=630/z;g.imageSmoothingQuality='high';g.drawImage(I,(cw-sw)/2,ph[1]*ch+(ch-sh)/2,sw,sh,600,0,600,630)}
     var x=64,mx=W-x-48,wrap=function(t,size,wt,max){for(;size>28;size-=4){g.font=wt+' '+size+'px '+F;var ln=[],cur='';t.split(/\s+/).forEach(function(w){var n=cur?cur+' '+w:w;if(g.measureText(n).width>mx&&cur){ln.push(cur);cur=w}else cur=n});ln.push(cur);if(ln.length<=max&&ln.every(function(q){return g.measureText(q).width<=mx}))break}return {l:ln.slice(0,max),s:size}};
     var y=72;if(r[1]){var L=r[1],q=Math.min(220/L.naturalWidth,84/L.naturalHeight),lw=L.naturalWidth*q,lh=L.naturalHeight*q;g.fillStyle='#fff';g.beginPath();g.roundRect(x,y-20,lw+36,lh+28,6);g.fill();g.drawImage(L,x+18,y-6,lw,lh)}
-    var who=m.company||m.client,big=wrap(who||m.title,72,'700',3),sub=who?wrap(m.title,32,'500',2):null;
-    y=330-big.l.length*big.s*0.55-(sub?30:0);if(who){g.fillStyle='#b9c6d8';g.font='500 34px '+F;g.fillText('Made for',x,y);y+=16}
+    var who=m.company||m.client,big=wrap(who||m.title,72,'700',3),sub=wrap(listKind(l).replace(/^./,function(z){return z.toUpperCase()})+' at locus-brokerage.com',32,'500',2);
+    y=330-big.l.length*big.s*0.55-(sub?30:0);if(who){g.fillStyle='#b9c6d8';g.font='500 34px '+F;g.fillText('For',x,y);y+=16}
     g.fillStyle='#fff';g.font='700 '+big.s+'px '+F;big.l.forEach(function(t){y+=big.s*1.08;g.fillText(t,x,y)});
     if(sub){g.fillStyle='#dfe6f0';g.font='500 '+sub.s+'px '+F;y+=22;sub.l.forEach(function(t){y+=sub.s*1.3;g.fillText(t,x,y)})}
     g.fillStyle='#b9c6d8';g.font='500 26px '+F;g.fillText(l.length+' space'+(l.length===1?'':'s')+' from Norman Bobrow & Co.',x,630-60);
     return new Promise(function(ok){c.toBlob(ok,'image/jpeg',0.88)});
   }).then(function(b){return b?window.LOCUS_UPLOAD_CARD(b):null}).catch(function(){return null});
 }
+/* what the client reads: "For Spiewak, office list at locus-brokerage.com" */
+function listKind(l){var t={};l.forEach(function(s){t[s.type||s.ty||'']=1});t=Object.keys(t);return t.length===1&&t[0]==='Office'?'office list':t.length===1&&t[0]==='Retail'?'retail list':'space list'}
+function linkWords(who,k){return who?'For '+who+', '+k+' at locus-brokerage.com':k.charAt(0).toUpperCase()+k.slice(1)+' at locus-brokerage.com'}
+/* pasted into an email it is the sentence, linked; pasted into a text message it is the address */
+function copyLink(url,words){
+  var e=function(x){return x.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  if(window.ClipboardItem&&navigator.clipboard.write)return navigator.clipboard.write([new ClipboardItem({'text/html':new Blob(['<a href="'+e(url)+'">'+e(words)+'</a>'],{type:'text/html'}),'text/plain':new Blob([url],{type:'text/plain'})})]).catch(function(){return navigator.clipboard.writeText(url)});
+  return navigator.clipboard.writeText(url)}
 function shareTour(l){
   var m={title:$('tvTitle').value.trim()||'Available spaces',client:$('tvFor').value.trim(),company:$('tvCo').value.trim(),logo:tourLogo()},who=m.company||m.client;
-  if(!who&&!shareTour.asked){shareTour.asked=true;$('tvCo').focus();tourInfo('Who is this for? Type a company or a contact name and the link will say “Made for” them. To send it without a name, press Copy share link again.');return}
+  if(!who&&!shareTour.asked){shareTour.asked=true;$('tvCo').focus();tourInfo('Who is this for? Type a company or a contact name and the link will read “For” them. To send it without a name, press Copy share link again.');return}
   shareTour.asked=false;
-  var code=tourCode(),url=location.origin+'/p/'+(nameSlug(who)?nameSlug(who)+'/':'')+code,copied=false;
+  var kind=listKind(l),words=linkWords(who,kind),code=tourCode(),url=location.origin+'/p/'+(nameSlug(who)?nameSlug(who)+'-':'')+kind.replace(' ','-')+'/'+code,copied=false;
   $('tvLink').value=url;$('tvLink').hidden=false;
-  try{navigator.clipboard.writeText(url).then(function(){copied=true},function(){})}catch(e){}
+  try{copyLink(url,words).then(function(){copied=true},function(){})}catch(e){}
   tourInfo('Saving the presentation…');$('tvCopy').disabled=true;
   linkCard(l,m).then(function(card){m.card=card;m.spaces=l.map(function(s){return {id:s.id,n:tourNotes[s.id]!=null?tourNotes[s.id]:null,p:tourPics[s.id]&&tourPics[s.id].length?tourPics[s.id]:null}});return window.LOCUS_SHARE(code,m)}).then(function(){
     $('tvCopy').disabled=false;
-    if(copied)tourInfo('Link copied'+(who?'. It reads “Made for '+who+'”':'')+'. Anyone with the link sees these '+l.length+' spaces, and nothing else.');
+    if(copied)tourInfo('Link copied. In an email it reads “'+words+'”. Anyone with the link sees these '+l.length+' spaces, and nothing else.');
     else{$('tvLink').focus();$('tvLink').select();tourInfo('Saved. Copy the link from the box (it is selected).')}
   },function(e){$('tvCopy').disabled=false;$('tvLink').hidden=true;tourInfo('The presentation could not be saved, so the link will not work. '+(e&&e.message||'')+' Try again.')});
 }

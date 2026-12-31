@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/p/:name/:code",
-      "destination": "/api/p?code=:code"
+      "destination": "/api/p?code=:code&name=:name"
     },
     {
       "source": "/p/:code",

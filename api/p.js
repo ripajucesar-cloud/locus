@@ -17,11 +17,13 @@ module.exports = async (req, res) => {
       if (d) {
         const who = String(d.company || d.client || '').trim();
         const what = String(d.title || 'Available spaces');
-        const title = who ? `Made for ${who}` : what;
-        const desc = `${who ? what + '. ' : ''}${d.count} space${d.count === 1 ? '' : 's'}, with photos, details and a map.`;
+        const m = String((req.query && req.query.name) || '').match(/(?:^|-)(office|retail|space)-list$/);
+        const kind = `${m ? m[1] : 'office'} list`;
+        const title = who ? `For ${who}, ${kind} at locus-brokerage.com` : `${kind[0].toUpperCase()}${kind.slice(1)} at locus-brokerage.com`;
+        const desc = `${/^\d+ areas?$/i.test(what) ? '' : what.replace(/\.$/, '') + '. '}${d.count} space${d.count === 1 ? '' : 's'}, with photos, details and a map.`;
         const set = (prop, v) => { page = page.replace(new RegExp(`(<meta (?:property|name)="${prop}" content=")[^"]*`), (m, a) => a + esc(v)); };
         set('og:title', title); set('og:description', desc); set('description', desc);
-        page = page.replace(/<title>[^<]*/, () => '<title>' + esc(who ? `${title} | ${what}` : what));
+        page = page.replace(/<title>[^<]*/, () => '<title>' + esc(title));
         if (CARD.test(d.card || '')) set('og:image', d.card);
       }
     } catch (e) { /* the page still opens; it just keeps the general title */ }
