@@ -115,7 +115,8 @@ function mon(s){return s.mo!=null?usd(s.mo)+T.mo:T.ur}
 function place(s){return [s.ar,s.fl].filter(Boolean).map(esc).join(' · ')}
 function lease(s){return s.lt==='Sublease'?T.subl:s.lt?T.direct:''}
 function span(k,f){var v=LIST.map(function(s){return k==='r'&&s.rc?null:s[k]}).filter(function(x){return x!=null});if(!v.length)return '';var a=Math.min.apply(null,v),b=Math.max.apply(null,v);return a===b?f(a):f(a)+'–'+f(b)}
-function who(){return String(C.company||META.company||C.client||META.client||'').trim()}
+/* our own firm saved as the company is not a client: leave the line out */
+function who(){return [C.company,META.company,C.client,META.client].map(function(x){return String(x||'').trim()}).filter(function(x){return x&&!/^norman bobrow/i.test(x)})[0]||''}
 function counts(k){var c={};LIST.forEach(function(s){if(s[k])c[s[k]]=(c[s[k]]||0)+1});return Object.keys(c).sort(function(a,b){return c[b]-c[a]}).map(function(x){return [x,c[x]]})}
 /* where the search is: what the broker typed when it names a place, otherwise the neighborhoods themselves */
 function where(){
