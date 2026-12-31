@@ -167,5 +167,6 @@ open('api/_page.js', 'w').write('module.exports=' + json.dumps({'html': open(f'{
 # the three design previews: /preview/a|b|c/<code>. Separate from /p/, which clients use.
 shutil.rmtree(f'{OUT}/preview', ignore_errors=True)
 shutil.copytree('prototype/preview', f'{OUT}/preview')
-_x = open(f'{OUT}/preview/index.html').read().replace('__URL__', SUPABASE_URL).replace('__KEY__', SUPABASE_KEY)
-open(f'{OUT}/preview/index.html', 'w').write(_x)
+for _f in ('index.html', 'next.html'):
+    _x = open(f'{OUT}/preview/{_f}').read().replace('__URL__', SUPABASE_URL).replace('__KEY__', SUPABASE_KEY)
+    open(f'{OUT}/preview/{_f}', 'w').write(_x)

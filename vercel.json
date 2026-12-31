@@ -12,6 +12,10 @@
     {
       "source": "/preview/:design(a|b|c)/:code",
       "destination": "/preview/index.html"
+    },
+    {
+      "source": "/preview/:design(d|e)/:code",
+      "destination": "/preview/next.html"
     }
   ],
   "headers": [
