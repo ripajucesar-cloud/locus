@@ -793,7 +793,7 @@ function linkCard(l,m){
     return new Promise(function(ok){c.toBlob(ok,'image/jpeg',0.88)});
   }).then(function(b){return b?window.LOCUS_UPLOAD_CARD(b):null}).catch(function(){return null});
 }
-/* what the client reads: "For Spiewak, office list at locus-brokerage.com" */
+/* what the client reads: "For [client], office list at locus-brokerage.com" */
 function listKind(l){var t={};l.forEach(function(s){t[s.type||s.ty||'']=1});t=Object.keys(t);return t.length===1&&t[0]==='Office'?'office list':t.length===1&&t[0]==='Retail'?'retail list':'space list'}
 function linkWords(who,k){return who?'For '+who+', '+k+' at locus-brokerage.com':k.charAt(0).toUpperCase()+k.slice(1)+' at locus-brokerage.com'}
 /* pasted into an email it is the sentence, linked; pasted into a text message it is the address */
