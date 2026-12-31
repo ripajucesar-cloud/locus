@@ -164,3 +164,8 @@ print('built', OUT, len(h))
 # the same client page, bundled with api/p.js, which writes 'Made for ...' into it before it is sent
 import json
 open('api/_page.js', 'w').write('module.exports=' + json.dumps({'html': open(f'{OUT}/p/index.html').read(), 'url': SUPABASE_URL, 'key': SUPABASE_KEY}) + ';\n')
+# the three design previews: /preview/a|b|c/<code>. Separate from /p/, which clients use.
+shutil.rmtree(f'{OUT}/preview', ignore_errors=True)
+shutil.copytree('prototype/preview', f'{OUT}/preview')
+_x = open(f'{OUT}/preview/index.html').read().replace('__URL__', SUPABASE_URL).replace('__KEY__', SUPABASE_KEY)
+open(f'{OUT}/preview/index.html', 'w').write(_x)

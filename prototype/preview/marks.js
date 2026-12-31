@@ -1,0 +1,2 @@
+/* photos checked by eye (sheet-row). hide: shows a leasing sign or another broker's phone number. weak: signage, bathroom or closed shutter, never a lead photo. best: good enough for a cover, in order. */
+window.LOCUS_MARKS={hide:{"132-7":1,"132-8":1,"133-0":1,"135-7":1,"136-0":1},weak:{"132-9":1,"132-6":1,"133-5":1,"134-0":1,"134-3":1,"135-0":1,"135-6":1,"136-1":1,"135-1":1},best:["134-1","134-2","197-5","192-9","192-8","132-2","135-3"]};
